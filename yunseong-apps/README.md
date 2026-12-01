@@ -1,11 +1,11 @@
 # yunseongApps
 
-Android 앱 7개와 공용 모듈을 한 저장소에서 관리하는 모노레포의 공개 문서입니다.
+Android 앱 8개와 공용 모듈을 한 저장소에서 관리하는 모노레포의 공개 문서입니다.
 소스 저장소는 비공개이며, 이 저장소는 구조·설계 결정·모듈 책임을 설명하는 문서만 담습니다.
 
 ## 한눈에 보기
 
-- 앱 7개: Lottomate, Lunar, QRScanner, Diding, Moduta, Fxrate, AirTalk (+ 출시하지 않는 견본 앱 Inventory)
+- 앱 8개: Lottomate, Lunar, QRScanner, Diding, Moduta, Fxrate, AirTalk, Sogon (+ 출시하지 않는 견본 앱 Inventory)
 - Gradle 모듈 172개 (shared core 56, shared feature 28, 앱 전용 88)
 - Clean Architecture + Modular Architecture, 의존 방향은 `apps → shared/feature → shared/core` 단방향
 - 계층 규칙·화면 모듈 규격·앱 모듈 모양을 문서가 아니라 빌드(Convention Plugin의 Guard)가 강제
@@ -23,6 +23,7 @@ Android 앱 7개와 공용 모듈을 한 저장소에서 관리하는 모노레�
 | Moduta (모두타) | 서울시 버스·지하철 실시간 정보, 막차 알림, 지도. 미출시 | - | dev / prod | [apps/moduta](apps/moduta/README.md) |
 | Fxrate (원레이트) | 환율 조회와 임계값 알림, 홈 위젯. 미출시 | - | dev / prod | [apps/fxrate](apps/fxrate/README.md) |
 | AirTalk (에어톡) | 종단간 암호화 채팅과 게시판. 미출시 | - | dev / prod | [apps/airtalk](apps/airtalk/README.md) |
+| Sogon (소곤) | 기분과 글, 사진을 남기는 감정일기, 새싹 키우기. 개발 중 | `com.plumt.sogon` | dev / prod | [apps/sogon](apps/sogon/README.md) |
 | Inventory (견본) | 아직 채택 앱이 없는 공용 모듈을 한 앱에 엮어 컴파일·DI 그래프를 검증. 출시하지 않음 | - | dev / prod | [apps/inventory](apps/inventory/README.md) |
 
 모든 앱이 dev/prod 환경 flavor를 갖습니다(debug·release 빌드 타입과 조합해 4개 변형이며, dev 용 release 변형은 만들지 않습니다). 앱 모듈에는 조립 코드(Application, MainActivity, 내비게이션, DI 바인딩)만 두고,
@@ -47,7 +48,7 @@ yunseongApps/
 | Shared Core - Firebase | 10 | core, auth, app-check, crashlytics, database, firestore, functions, messaging, remote-config, storage |
 | (달 위상 계산) | 0 | 공개 SDK 로 이전 중 — [sdk-kotlin-astro](https://github.com/plumt/sdk-kotlin-astro) 를 의존 |
 | Shared Feature | 28 | 2개 이상 앱이 쓰는 기능 (api/impl/ui 분리 포함) |
-| 앱 전용 | 앱별 4~18 (조립 모듈 포함) | Lottomate 18, Moduta 14, AirTalk 13, Lunar 10, Diding 10, Fxrate 10, QRScanner 9, Inventory 4 |
+| 앱 전용 | 앱별 4~21 (조립 모듈 포함) | Sogon 21, Lottomate 18, Moduta 14, AirTalk 13, Lunar 10, Diding 10, Fxrate 10, QRScanner 9, Inventory 4 |
 
 shared 모듈의 상세는 [shared/core](shared/core.md), [shared/feature](shared/feature.md)를 참고하세요.
 
@@ -77,7 +78,7 @@ shared 모듈의 상세는 [shared/core](shared/core.md), [shared/feature](share
 
 ## 스크린샷
 
-스크린샷은 `screenshots/` 폴더에 앱별로 정리합니다.
+스크린샷은 `screenshots/<앱>/` 폴더에 앱별로 두고, 각 앱의 `apps/<앱>/README.md` 의 "스크린샷" 절에 화면 이름과 함께 모아 보여 줍니다. 앱 레포의 스토어 스크린샷 원본에서 만들며(`scripts/showcase_site.py shots`), 원본이 없거나 화면을 개편 중인 앱은 싣지 않습니다.
 
 ## 백엔드와 웹
 

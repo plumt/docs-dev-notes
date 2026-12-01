@@ -108,3 +108,20 @@ Hilt, Jetpack Compose + Material 3, Kotlin Coroutines/Flow, Joda-Time, DataStore
 - 테마는 밤하늘(Midnight) 팔레트 고정이며 시스템 라이트/다크 설정을 따르지 않는다. 카드·점선·버튼 모양은 공용 Paper 디자인 시스템을 쓴다
 - 자동 백업은 꺼져 있어 새 기기에서는 알림 설정이 기본값(꺼짐)으로 시작한다
 - 릴리스는 R8 을 켠다
+
+## 스크린샷
+
+스토어 스크린샷 원본에서 상태바를 잘라 만든 앱 화면이다.
+
+<table>
+<tr>
+<td align="center"><img src="../../screenshots/lunar/1.webp" width="200" alt="오늘의 달"><br>오늘의 달</td>
+<td align="center"><img src="../../screenshots/lunar/2.webp" width="200" alt="알림함"><br>알림함</td>
+<td align="center"><img src="../../screenshots/lunar/3.webp" width="200" alt="달력"><br>달력</td>
+<td align="center"><img src="../../screenshots/lunar/4.webp" width="200" alt="달 탐구"><br>달 탐구</td>
+</tr>
+<tr>
+<td align="center"><img src="../../screenshots/lunar/5.webp" width="200" alt="하늘"><br>하늘</td>
+<td align="center"><img src="../../screenshots/lunar/6.webp" width="200" alt="용어 설명"><br>용어 설명</td>
+</tr>
+</table>

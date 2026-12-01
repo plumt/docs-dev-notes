@@ -70,7 +70,3 @@ Play 업로드는 Jenkins 가 운영 플레이버 AAB 를 내부 테스트 트�
 - **Navigation**: 공용 앱 셸(`ShellHostActivity`)이 테마·관문·딥링크·바텀바를 파생하고 앱은 NavGraph 만 넘긴다
 - **Data**: SQLCipher 로 암호화한 Room
 - **Build System**: Convention Plugins + Version Catalog
-
-## 스크린샷
-
-스크린샷은 [screenshots](../../screenshots/qrscanner/) 폴더를 참고한다.

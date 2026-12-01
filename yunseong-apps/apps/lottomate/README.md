@@ -107,4 +107,19 @@ Jetpack Compose 로 만든 로또 관리 앱이다. 당첨번호 조회·동기�
 
 ## 스크린샷
 
-스크린샷은 [screenshots](../../screenshots/lottomate/) 폴더를 참고한다.
+스토어 스크린샷 원본에서 상태바를 잘라 만든 앱 화면이다.
+
+<table>
+<tr>
+<td align="center"><img src="../../screenshots/lottomate/1.webp" width="200" alt="홈"><br>홈</td>
+<td align="center"><img src="../../screenshots/lottomate/2.webp" width="200" alt="번호 불러오기"><br>번호 불러오기</td>
+<td align="center"><img src="../../screenshots/lottomate/3.webp" width="200" alt="직접 저장"><br>직접 저장</td>
+<td align="center"><img src="../../screenshots/lottomate/4.webp" width="200" alt="내 번호"><br>내 번호</td>
+</tr>
+<tr>
+<td align="center"><img src="../../screenshots/lottomate/5.webp" width="200" alt="과거 회차 확인"><br>과거 회차 확인</td>
+<td align="center"><img src="../../screenshots/lottomate/6.webp" width="200" alt="회차 조회"><br>회차 조회</td>
+<td align="center"><img src="../../screenshots/lottomate/7.webp" width="200" alt="즐겨찾기"><br>즐겨찾기</td>
+<td align="center"><img src="../../screenshots/lottomate/8.webp" width="200" alt="통계"><br>통계</td>
+</tr>
+</table>
