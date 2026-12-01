@@ -2,7 +2,7 @@
 
 ## 개요
 
-yunseongApps는 Android 앱 7개(Lottomate, Lunar, QRScanner, Diding, Moduta, Fxrate, AirTalk)와 검증용 견본 앱 1개(Inventory)를 담은 멀티 앱 모노레포입니다.
+yunseongApps는 Android 앱 8개(Lottomate, Lunar, QRScanner, Diding, Moduta, Fxrate, AirTalk, Sogon)와 검증용 견본 앱 1개(Inventory)를 담은 멀티 앱 모노레포입니다.
 Clean Architecture와 Modular Architecture를 기반으로, 새 앱을 만들 때 기존 모듈을 조립하는 것이 기본이 되도록 설계했습니다.
 규칙은 문서에만 두지 않고 Gradle Convention Plugin의 Guard로 빌드 시점에 강제합니다.
 
@@ -30,7 +30,7 @@ Clean Architecture와 Modular Architecture를 기반으로, 새 앱을 만들 �
 ```
 
 총 172개 모듈입니다. Shared Core는 fundamental 4, common 42, firebase 10이고,
-Shared Feature는 28개, 앱 전용 모듈은 앱마다 4~18개입니다. 달 천문 계산, 권한, QR 모듈은 공개 SDK 로 옮겨 더 이상 이 저장소의 모듈이 아닙니다.
+Shared Feature는 28개, 앱 전용 모듈은 앱마다 4~21개입니다. 달 천문 계산, 권한, QR 모듈은 공개 SDK 로 옮겨 더 이상 이 저장소의 모듈이 아닙니다.
 
 shared 모듈 문서는 [shared/core](shared/core.md), [shared/feature](shared/feature.md)에 있습니다.
 
