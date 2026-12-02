@@ -5,7 +5,7 @@
 ## Basic Information
 
 - **App Name**: 소곤
-- **Package ID**: `com.plumt.sogon` (dev 플레이버는 `.dev` 접미사, 코드 namespace 는 `com.yunseong.sogon`)
+- **Package ID**: `com.plumt.sogon` (dev 플레이버는 `.dev` 접미사)
 - **Min SDK**: 29
 - **Target SDK**: 36
 - **Status**: In Development
