@@ -28,6 +28,16 @@ Markdown 문서만 있다. 빌드·테스트·실행 명령은 없다. 이미지
 | [yunseong-apps/apps/](yunseong-apps/apps/) | 앱별 README·architecture·features 노트(앱마다 폴더) |
 | [yunseong-apps/templates/app-template.md](yunseong-apps/templates/app-template.md) | 새 앱 문서를 쓸 때 양식 |
 | [mattermost/README.md](mattermost/README.md) | 셀프호스팅 메신저 스택 복원 글 목록 |
-| [homeserver/README.md](homeserver/README.md) | 홈서버 노트(준비 중) |
-| [dev-tools/README.md](dev-tools/README.md) | 개발 보조 도구 노트(준비 중) |
-| [ci-cd/README.md](ci-cd/README.md) | CI/CD 노트(준비 중) |
+| [homeserver/README.md](homeserver/README.md) | 홈서버 노트 목차(자동 기동, nginx, 인증서 갱신, 점검·백업) |
+| [homeserver/boot-and-process-recovery.md](homeserver/boot-and-process-recovery.md) | 재부팅 후 풀스택 기동 순서, pm2 데몬 복구 |
+| [homeserver/nginx-reverse-proxy.md](homeserver/nginx-reverse-proxy.md) | 한 도메인 리버스 프록시 설정과 함정 |
+| [homeserver/letsencrypt-auto-renew.md](homeserver/letsencrypt-auto-renew.md) | 인증서 자동 갱신 루프 |
+| [homeserver/status-check-and-backup.md](homeserver/status-check-and-backup.md) | 상태 점검 CLI, 일일 백업, launchd 로컬 네트워크 권한 문제 |
+| [dev-tools/README.md](dev-tools/README.md) | 개발 보조 도구 노트 목차 |
+| [dev-tools/local-llm-entrypoint.md](dev-tools/local-llm-entrypoint.md) | 로컬 LLM 단일 진입점과 백엔드 전환 |
+| [dev-tools/delegation-and-secret-scan.md](dev-tools/delegation-and-secret-scan.md) | 모델 위임 원칙과 비밀값 검사 |
+| [dev-tools/tool-repo-layout.md](dev-tools/tool-repo-layout.md) | 도구 저장소 구성, 복원, 뼈대 생성기 |
+| [ci-cd/README.md](ci-cd/README.md) | CI/CD 노트 목차 |
+| [ci-cd/pipeline-design.md](ci-cd/pipeline-design.md) | Jenkins 파이프라인 층 구조, 규칙, 알림 설계 |
+| [ci-cd/failure-analysis-automation.md](ci-cd/failure-analysis-automation.md) | 실패 원인 분석, lint 자동 수정 |
+| [ci-cd/jenkins-troubleshooting.md](ci-cd/jenkins-troubleshooting.md) | 운영 중 문제 증상별 해결 |
