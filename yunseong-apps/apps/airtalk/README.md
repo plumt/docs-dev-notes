@@ -1,71 +1,128 @@
-# AirTalk (에어톡)
+<div align="center">
 
-## Basic Information
+# 에어톡 · AirTalk
 
-- **App Name**: 에어톡 (dev 빌드는 "에어톡 DEV")
-- **Version Code**: 1
-- **Version Name**: 1.0.0
-- **Min SDK**: 29
-- **Target SDK**: 36
-- **Status**: In Development (미출시)
-- **Gradle 경로**: `:apps:airtalk`
-- **플레이버**: `dev` · `prod` (규약 플러그인의 allowlist 가 생성). 환경마다 Firebase 프로젝트를 따로 쓴다
+**대화는 기기에서 암호화하고, 게시판은 모두에게 열어 둔 채팅·커뮤니티 앱**
 
-## Description
+![Version](https://img.shields.io/badge/version-1.0.0-7c8cff)
+![Status](https://img.shields.io/badge/status-in%20development-orange)
+![Platform](https://img.shields.io/badge/platform-Android%2010%2B-3ddc84?logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7f52ff?logo=kotlin&logoColor=white)
+![Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285f4?logo=jetpackcompose&logoColor=white)
+![E2EE](https://img.shields.io/badge/E2EE-Tink-555555)
 
-종단간 암호화(E2EE) 채팅과 공개 게시판을 합친 앱이다. 로그인은 소셜(Google·카카오·네이버)과 이메일을 지원한다. 하단 탭 4개(홈·채팅·게시판·설정)로 구성되고, 채팅 메시지와 그룹 이름은 기기에서 암호화한 뒤 서버로 보내며 게시판은 공개 평문이다. 앱 모듈은 조립만 하고 화면은 feature 모듈, 공용 부품은 `shared` 에 둔다. 구조와 설계는 [architecture.md](architecture.md) 를 본다.
+[주요 기능](#주요-기능) · [기술 하이라이트](#기술-하이라이트) · [구조](#구조) · [기술 스택](#기술-스택) · [아키텍처](architecture.md) · [기능 상세](features.md)
 
-## Features
+</div>
 
-- **친구와 채팅**: 서버가 발급한 친구 ID 로 친구 추가·공유, 1:1 대화와 그룹 채팅(본인 포함 10명 상한), 메시지 페이징·날짜 구분선·읽음 표시, 푸시 알림(내용 표시 여부 선택)
-- **게시판**: 글 목록·상세·작성·수정·삭제, 댓글
-- **안전 장치**: 가입 시 약관 동의와 운영정책 링크, 사용자·글·댓글 신고, 사용자 차단(차단한 사람의 메시지·글은 숨김)
-- **설정**: 프로필 사진·닉네임·상태 메시지, 친구 ID 복사, 알림, 차단 목록, 공지사항, 약관·처리방침, 오픈소스 라이선스, 광고 제거, 광고 개인정보 옵션, 로그아웃·회원 탈퇴
-- **회원 탈퇴**: 공용 탈퇴 모듈의 확인·진행·재인증 대화상자를 쓴다. 서버가 최근 로그인을 요구하면 소셜 계정은 그 자리에서 다시 로그인해 탈퇴를 잇고, 이메일 계정은 로그아웃 뒤 다시 로그인하도록 안내한다. 확인 대화상자에 앱 밖 계정 삭제 요청 페이지 링크를 둔다(주소가 비면 그리지 않는다)
-- **단일 활성 기기**: 한 계정은 한 기기에서만 활성이다. 다른 기기에서 로그인하면 이전 기기는 로그아웃되고, 재설치하면 이전 대화는 복호화할 수 없다
+---
+
+> [!NOTE]
+> 아직 출시하지 않은 개발 중인 앱입니다. 스토어 링크가 없습니다.
+
+## 소개
+
+에어톡은 종단간 암호화(E2EE) 채팅과 공개 게시판을 한 앱에 합쳤습니다. 친구 ID 로 친구를 맺고 1:1 대화나 그룹 채팅을 하며, 커뮤니티 탭에서는 누구나 읽는 글과 댓글을 씁니다.
+
+채팅 메시지와 그룹 이름은 기기에서 암호화한 뒤 서버로 보내므로 서버에는 암호문만 남습니다. 게시판은 공개 공간이라 평문입니다. 한 계정은 한 기기에서만 활성이고, 로그인은 Google·카카오·네이버 소셜 계정과 이메일을 지원합니다.
+
+| | |
+|---|---|
+| **패키지** | `com.plumt.airtalk` |
+| **현재 버전** | 1.0.0 (개발 중, 미출시) |
+| **지원 기기** | Android 10 (API 29) 이상, target 36 |
+| **화면 구성** | 하단 탭 4개 (친구 · 채팅 · 커뮤니티 · 설정) + 스플래시 · 로그인 |
+| **모듈** | 13개 (앱 조립 1 · core 6 · feature 6) |
+
+## 주요 기능
+
+| 화면 | 무엇을 보여 주나 |
+|---|---|
+| **로그인** | Google·카카오·네이버·이메일 로그인, 가입 때 약관·운영정책 동의와 프로필 설정 |
+| **친구** | 친구 목록, 서버가 발급한 친구 ID 로 검색·추가, 내 친구 ID 공유, 사용자 신고 |
+| **채팅** | 대화 목록, 1:1 대화와 그룹 채팅(본인 포함 10명), 메시지 페이징·날짜 구분선·읽음 표시 |
+| **커뮤니티** | 공개 게시판 글 목록·상세·작성·수정·삭제, 댓글 |
+| **설정** | 프로필 사진·닉네임·상태 메시지, 친구 ID 복사, 알림 내용 표시, 차단 목록, 공지·약관·처리방침, 광고 제거, 로그아웃·회원 탈퇴 |
+| **안전 장치** | 사용자·글·댓글 신고, 사용자 차단(차단한 사람의 메시지·글·댓글은 숨김) |
+
+화면별 동작과 예외 처리는 [features.md](features.md) 에 있습니다.
+
+## 기술 하이라이트
+
+### 1. 서버가 읽지도, 옮겨 붙이지도 못하는 메시지
+
+| 문제 | 해결 | 결과 |
+|---|---|---|
+| 메시지는 서버를 거쳐 전달되지만 서버가 내용을 보거나 암호문을 다른 방·다른 보낸이로 옮겨 붙여서는 안 된다 | 방마다 대칭 방 키를 두고, 방 키는 멤버의 공개키로 감싸 배포한다(ECIES 계열). 암호문에 방·보낸이·키 세대를 인증 데이터로 묶는다 | 서버에는 암호문만 남고, 옮겨 붙인 암호문은 복호화에 실패한다. 메타데이터처럼 지키지 않는 범위도 문서로 밝혀 두었다 |
+
+### 2. 밀려난 기기가 새 기기의 푸시를 가로채지 않게
+
+| 문제 | 해결 | 결과 |
+|---|---|---|
+| 한 계정 한 기기 구조에서, 밀려난 이전 기기가 늦게 푸시 토큰을 등록해 새 기기의 토큰을 덮어썼다 | 활성 기기 확인을 통과한 뒤에만 토큰을 등록하고, 토큰 갱신 요청도 같은 확인을 거치게 했다 | 마지막으로 로그인한 기기만 푸시를 받는다. 등록 순서 규칙은 앱 모듈 테스트로 고정한다 |
+
+### 3. 기기 이전 뒤 대화를 못 읽는 계정을 막았다
+
+| 문제 | 해결 | 결과 |
+|---|---|---|
+| 기기 이전 때 키 설정 파일만 옮겨지고 Keystore 마스터 키는 옮겨지지 않아, 로그인은 되는데 대화를 하나도 못 읽었다 | 백업·기기 이전 규칙에서 DB 와 설정 영역을 통째로 제외했다 | 새 기기는 깨끗한 상태로 시작해 새 키를 만든다. 대가로 알림 내용 표시 같은 설정은 기본값으로 돌아간다 |
+
+### 4. 탈퇴 도중 앱이 꺼져도 반쯤 지워진 계정이 남지 않게
+
+| 문제 | 해결 | 결과 |
+|---|---|---|
+| 서버 계정이 살아 있는데 기기만 로그아웃되면 다시 로그인하지 못하는 계정이 된다 | 순서를 공용 탈퇴 조정자가 쥐고, 서버 삭제가 성공한 뒤에만 기기 상태와 소셜 연결을 정리한다. 정리 전에 계정을 "주인 미상"으로 먼저 표시한다 | 도중에 꺼져도 다음 실행이 먼저 지운다. 같은 모듈을 같은 개발자의 다른 앱(소곤)도 쓴다 |
 
 ## 구조
 
-```
-:apps:airtalk                 조립 (DI 바인딩, 딥링크, 내비 그래프, 플레이버)
- ├─ core:domain               모델·리포지토리 계약·유스케이스 (Android·Room·Firebase 를 모르는 순수 계층)
- ├─ core:database             Room + SQLCipher 로컬 저장소, 동기화용 Entity·DAO
- ├─ core:crypto               앱별 E2EE 설정과 봉투 종류
- ├─ core:remote               원격 데이터 소스 (Firebase SDK 타입은 이 모듈만 쓴다)
- ├─ core:data                 리포지토리 구현, 채팅 동기화, 발신 큐, 푸시 수신
- ├─ core:demo-seed            스크린샷 촬영용 상태 (debugImplementation)
- └─ feature:{splash, login, home, chat, board, settings}
-```
+```mermaid
+flowchart TD
+    app[":apps:airtalk<br/>앱 조립 · 내비게이션 · DI"]
+    subgraph features["feature 모듈 (화면)"]
+        splash[splash]
+        login[login]
+        home[home]
+        chat[chat]
+        board[board]
+        settings[settings]
+    end
+    domain["core:domain<br/>모델 · 저장소 계약 · 유스케이스"]
+    data["core:data<br/>저장소 구현 · 동기화 · 발신 큐"]
+    infra["core:database · crypto · remote<br/>Room · 암호화 설정 · Firebase"]
+    shared["shared 모듈<br/>E2EE · 동기화 부품 · Firebase · 앱 셸"]
+    sdk["공개 SDK<br/>소셜 로그인 · 권한 · 이미지 압축"]
 
-의존 방향은 `feature -> core:domain`, `core:data -> domain·database·crypto·remote` 한쪽뿐이다.
-
-### 쓰는 공용 모듈·SDK
-
-- `core:common`: `crypto-e2ee`(Tink 기반 봉투·키 금고), `delta-sync`(커서 증분 조회), `outbox`(멱등 전송 대기열), `write-coalescer`(읽음 표시 합치기), `transaction`(트랜잭션 포트), `backoff`(재연결·재시도 간격), `ttl-cache`(부재 기억 캐시), `account-deletion-core`(탈퇴 순서 조정자·포트), `social-account`(소셜 연결 해제·재인증), `paging`, `connectivity`, `clipboard`, `database`, `permission`(권한 SDK 연결), `demo-seed`, `designsystem`(Paper, 소셜 로그인 버튼 포함), `app-shell`, `deeplink`, `navigation-base`, `ui`, `admob`, `billing`
-- `core:firebase`: `core`, `auth`, `firestore`, `functions`, `messaging`, `database`(읽음 위치), `storage`(프로필 사진만), `app-check`, `crashlytics`
-- `feature`: `app-update`(`splash-base` 포함), `account-deletion`(탈퇴 대화상자), `settings-ui`, `image-picker`, `legal`, `webview`, `oss-licenses`, `share`, `notice`, `remove-ads`, `permission-notice`
-- 공개 SDK: 소셜 로그인 [sdk-kotlin-social-login](https://github.com/plumt/sdk-kotlin-social-login)(`net.plumt.sociallogin`, 이전 완료), 알림 권한 요청 `net.plumt.permission`, 프로필 사진 압축 `net.plumt.image`
-
-## 데이터와 보안
-
-- 서버: Firebase Auth·Firestore·Realtime Database·Functions·FCM. 로그인 토큰 발급, 프로필, 친구, 방, 메시지 전송은 호출형 Functions 로 처리한다
-- 서버 코드는 별도 저장소에서 관리한다. 호출 계약은 서버 쪽이 정본이고 앱 저장소에 사본을 두어 테스트가 대조한다
-- 로컬: Room + SQLCipher. 백업·기기 이전 규칙은 DB 와 설정을 통째로 제외한다
-- 메시지는 멱등 ID 로 발신 큐에 쌓고, 커서 기반 증분 동기화로 받는다
-- 키·클라이언트 ID 는 앱별 설정 파일(내용 비공개)로만 관리하고 빌드 때 NDK 네이티브 라이브러리로 넣는다. `BuildConfig` 평문은 APK 에서 그대로 추출되기 때문이다
-
-## Build Configuration
-
-```bash
-./gradlew :apps:airtalk:assembleDevDebug
-./gradlew :apps:airtalk:assembleProdRelease
-./gradlew :apps:airtalk:installDevDebug
+    app --> features
+    app --> data
+    app --> sdk
+    features --> domain
+    data --> domain
+    data --> infra
+    infra --> shared
 ```
 
-운영 릴리스는 필수 설정 값(약관·처리방침·운영정책 주소, 소셜 로그인 키 등)이 비었으면 빌드 전에 멈춘다.
+- 앱 모듈은 조립(DI 바인딩, 딥링크, 내비게이션 그래프)만 하고, 화면은 feature 모듈이 소유합니다.
+- 화면은 `core:domain` 계약만 보고 `core:data` 를 모릅니다. `core:domain` 은 Android·Room·Firebase 를 모르는 순수 계층입니다.
+- Firebase SDK 타입은 `core:remote` 밖으로 나가지 않고, 암호화 구현은 공용 모듈에 있어 앱은 설정만 줍니다.
 
-## Notes
+계층 경계, 암호화, 동기화, 세션과 탈퇴 설계는 [architecture.md](architecture.md) 에 있습니다.
 
-- 약관·처리방침 링크는 가입 전에도 접근할 수 있어야 하므로 로그인 화면에서 숨기지 않는다
-- 스플래시는 버전 확인 관문이다. 오프라인 새 실행은 캐시가 있어도 막는다
-- 채팅 이미지 전송은 기획만 있고 구현하지 않았다
+## 기술 스택
+
+| 영역 | 사용 기술 |
+|---|---|
+| UI | Jetpack Compose, Material 3, 공용 Paper 디자인 시스템(소셜 로그인 버튼 포함) |
+| 구조 | 멀티모듈(domain · data 계층 분리), Hilt, Navigation Compose, Kotlin Coroutines / Flow, WorkManager |
+| 로컬 데이터 | Room + SQLCipher, Paging 3 |
+| 암호화 | Tink 기반 공용 E2EE 모듈, Android Keystore |
+| Firebase | Auth, Firestore, Realtime Database(읽음 위치), Functions, Cloud Messaging, Storage(프로필 사진), App Check, Crashlytics |
+| 로그인 | 공개 SDK [sdk-kotlin-social-login](https://github.com/plumt/sdk-kotlin-social-login) (Google · 카카오 · 네이버), 이메일 |
+| 수익화 | AdMob 배너·네이티브·종료 팝업, Google Play 결제 (광고 제거) |
+| 품질 | 유닛 테스트(Robolectric · Turbine · MockK), 스크린샷 테스트, 봉투 형식 테스트 벡터, Appium E2E 시나리오 |
+
+## 문서
+
+| 문서 | 내용 |
+|---|---|
+| [architecture.md](architecture.md) | 계층 경계, 종단간 암호화, 동기화, 세션과 기기, 회원 탈퇴, 빌드·보안, 의존 모듈, 풀었던 문제 |
+| [features.md](features.md) | 화면별 동작과 예외 처리 |

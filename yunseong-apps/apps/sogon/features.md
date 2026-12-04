@@ -1,12 +1,28 @@
-# Sogon - 기능별 상세
+# 소곤 기능 상세
+
+[← 소곤 README](README.md) · [아키텍처](architecture.md)
 
 각 항목은 feature 모듈 하나에 대응한다. 화면은 `XxxScreen` 을 진입점으로 두고 표시는 `XxxContent` 에 나눠 프리뷰·테스트가 쓴다.
+
+| 화면 | 모듈 | 핵심 |
+|---|---|---|
+| [시작 흐름](#시작-흐름-featuresplash--featureonboarding--공용-잠금) | `feature:splash` · `onboarding` | 버전 확인, 성장 연출, 시작 화면, 잠금 해제 |
+| [오늘](#오늘-featuretoday) | `feature:today` | 하단 탭 없는 앱의 홈, 새싹 카드, 오늘 기록 |
+| [쓰기](#쓰기-featurewrite) | `feature:write` | 기록 시트, 문장 다듬기, 물 주기 |
+| [새싹](#새싹-featuresprout) | `feature:sprout` | 성장 규칙, 정원, 새 씨앗, 꾸미기 해금 |
+| [달력 · 기록 찾기](#달력--기록-찾기-featurecalendar--featuresearch) | `feature:calendar` · `search` | 기분 점 달력, 기기 안 낱말 검색 |
+| [타임캡슐](#타임캡슐-featurecapsule) | `feature:capsule` | 여는 날까지 봉인, 여는 날 알림 |
+| [돌아보기 · 이달의 나](#돌아보기--이달의-나-featurereview) | `feature:review` | 월별 마음 통계, 한 달 요약 카드 |
+| [알림](#알림-featurenotifications--coredaily-push) | `feature:notifications` · `core:daily-push` | 알림함, 새싹 안부 판정 |
+| [설정](#설정-featuresettings) | `feature:settings` | 잠금·가리기, 기록 알림, 보기, 데이터 지우기 |
+| [계정](#계정-featureaccount--corecloud-account) | `feature:account` · `core:cloud-account` | 로그인, 동기화, 계정 게이트, 탈퇴 |
+| [날씨 자동 기록](#날씨-자동-기록-coreweather) · [테스트](#테스트) | `core:weather` | 대략 위치 + 단기예보 |
 
 ## 시작 흐름 (`feature:splash` · `feature:onboarding` · 공용 잠금)
 
 - **스플래시**: 버전 확인을 온라인 필수(차단 정책)로 돈다. 오프라인 새 실행은 캐시로 통과시키지 않는다. 가운데 그림은 새싹 씨앗이고 이름은 그 아래 작은 글이다
 - **성장 연출**: 오늘로 가는 콜드 스타트에서만 씨앗이 단계 0부터 한 바퀴 자란 뒤 지금 단계까지 자라 오늘 화면의 새싹 카드 자리로 옮겨 간다. 길이는 1.4~2.1초 정도다. 시스템 애니메이션이 꺼져 있으면 지금 단계를 잠깐 보인 뒤 이동한다
-- **시작**: 첫 실행에 한 번. 앱 아이콘·'소곤'·한 줄 소개, 원형 소셜 로그인 버튼(Google·카카오·네이버), '로그인 없이 시작하기'. 시작 시각이 새싹을 심은 날이 된다. 시작 기록은 모든 기록 지우기로도 지우지 않는다
+- **시작**: 첫 실행에 한 번. 앱 아이콘(SOGON 워드마크) 표지와 작은 '소곤', '간편 로그인' 아래 소셜 로그인 버튼 셋(Google·카카오·네이버), '로그인 없이 시작하기'. 시작 시각이 새싹을 심은 날이 된다. 시작 기록은 모든 기록 지우기로도 지우지 않는다
 - **잠금**: 잠금이 켜져 있으면 공용 잠금 해제 화면(PIN·패턴·생체)을 지나야 오늘로 간다
 - 알림 권한은 시작 화면이 묻지 않는다. 첫 실행 권한 안내(알림·위치)의 확인이 곧바로 시스템 창으로 잇는다
 
@@ -99,6 +115,6 @@
 
 ## 테스트
 
-- 앱 모듈: 시작 흐름 분기(실제 Room 메모리 DB), 스플래시 그림, DI·광고 대상·날씨 프록시 바인딩, 서버 계약 사본 대조
+- 앱 모듈(Robolectric): 시작 흐름 분기(실제 Room 메모리 DB), 스플래시 그림(Compose 트리로 확인), DI·광고 대상·날씨 프록시 바인딩, 서버 계약 사본 대조
 - 모듈별: 규칙 순수 함수 단위 테스트(기획 규칙 id 별 예시와 짝), ViewModel·화면 테스트, 일부 화면 스크린샷 테스트
 - Appium E2E: debug 전용 시험 데이터 프로필과 시험용 시계로 날짜가 걸린 규칙(쉬는 날·여는 날)을 재현한다

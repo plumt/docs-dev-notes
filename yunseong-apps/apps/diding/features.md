@@ -1,4 +1,19 @@
-# Diding - 기능별 상세
+# 던잇 기능 상세
+
+[← 던잇 README](README.md) · [아키텍처](architecture.md)
+
+화면은 feature 모듈 하나에 대응하고, 알람·접근권한 안내처럼 화면 밖에서 도는 기능은 맡은 모듈을 함께 적는다.
+
+| 화면 | 모듈 | 핵심 |
+|---|---|---|
+| [시작](#시작-featuresplash) | `feature:splash` | 버전 확인 관문, 실패 시 진행 차단 |
+| [접근권한 안내](#접근권한-안내-앱-셸) | 앱 셸 | 첫 실행 알림·정확 알람 권한 고지 |
+| [오늘](#오늘-featurehome) | `feature:home` | 오늘 해당하는 할 일, 완료 토글, 자정 갱신 |
+| [관리](#관리-featuremanagement) | `feature:management` | 반복 할 일 추가·수정·보관, 알림 시각 |
+| [캘린더](#캘린더-featurecalendar) | `feature:calendar` | 날짜별 수행률 색 표시 |
+| [설정](#설정-featuresetting) | `feature:setting` | 알림 마스터 스위치, 광고 제거, 정보 행 |
+| [알람](#알람-corealarm) | `core:alarm` | one-shot 정확 알람, 발화·재예약 |
+| [딥링크](#딥링크) · [테마](#테마) · [테스트](#테스트) | 앱 | 탭 이동 링크, 밝은 종이 테마, 테스트 구성 |
 
 ## 시작 (`feature:splash`)
 
@@ -65,6 +80,8 @@
 
 ## 테스트
 
+- 도메인·저장소·알람·화면 모듈마다 단위 테스트가 있고, 화면은 Roborazzi 스크린샷 테스트로 광고 있음/없음을 함께 본다
+- 반복 판정을 공용 `recurrence` 로 바꿀 때 원래 구현과 같은 답을 내는지 패리티 테스트로 확인했다
 - 반복 판정·달성률은 `core:domain`, 다음 발화 시각 계산은 `core:alarm` 이 고정 시각(`TimeProvider`)으로 검증한다
 - 앱 모듈은 딥링크 매핑, 바텀바 표시 규칙, 목적지 계약, 광고 있음/없음 스크린샷을 검증한다
 - E2E: testTag 를 resource-id 로 노출해 셀렉터로 쓰는 스모크 시나리오(dev 플레이버)가 있다

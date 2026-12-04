@@ -1,21 +1,37 @@
-# Sogon - 아키텍처
+# 소곤 아키텍처
+
+[← 소곤 README](README.md) · [기능 상세](features.md)
+
+[모듈](#모듈-구성과-경계) · [내비게이션](#화면-소유와-내비게이션) · [시작 흐름](#시작-흐름) · [앱 셸](#앱-셸) · [딥링크](#딥링크) · [데이터](#데이터-구조) · [동기화](#동기화-구조) · [알림](#알림-파이프라인) · [빌드·보안](#빌드와-보안-구성) · [의존](#의존-모듈) · [설계 결정](#주요-설계-결정) · [겪은 문제](#겪은-문제와-해결)
 
 ## 모듈 구성과 경계
 
-```
-:apps:sogon                    앱 조립 (Application, MainActivity, di/, navigation/)
- ├─ core:diary                 기록 모델·저장소 포트·오늘/달력/찾기 규칙·공용 기록 카드·route 상수
- ├─ core:sprout                새싹 규칙 상수·그림·물 주기 연출
- ├─ core:sprout-history        사건을 처음부터 되짚어 지난 시점 점수를 구하는 규칙 (읽기 전용)
- ├─ core:database              암호화 Room 구현 + 동기화 장부 어댑터
- ├─ core:cloud-account         로그인·동기화·기기 세션·탈퇴 조정
- ├─ core:daily-push            저녁 신호 푸시 → 새싹 안부 판정
- ├─ core:weather               날씨 자동 기록 (대략적 위치 + 단기예보)
- ├─ core:demo-seed             시험·촬영용 데이터 (debug 전용)
- └─ feature:splash · onboarding · today · write · sprout · calendar
-    · search · capsule · review · notifications · settings · account
-shared:*                       앱 셸, Paper 디자인 시스템, 잠금, 알림함, 동기화 엔진, Firebase 등
-공개 SDK                        소셜 로그인, 광고, 권한, 이미지 압축
+```mermaid
+flowchart LR
+    app[":apps:sogon<br/>Application · MainActivity<br/>di/ · navigation/"]
+    subgraph features["feature 모듈 12개"]
+        fstart["splash · onboarding<br/>시작 흐름"]
+        frecord["today · write · calendar<br/>search · capsule"]
+        fgrow["sprout · review"]
+        fetc["notifications · settings<br/>account"]
+    end
+    subgraph cores["core 모듈"]
+        cdiary["core:diary<br/>기록 모델 · 저장소 포트<br/>route 상수 · 기록 카드"]
+        csprout["core:sprout · sprout-history<br/>새싹 규칙 · 그림 · 지난 시점 되짚기"]
+        cdb["core:database<br/>암호화 Room · 동기화 장부 어댑터"]
+        ccloud["core:cloud-account<br/>로그인 · 동기화 · 기기 세션 · 탈퇴"]
+        cpush["core:daily-push<br/>저녁 신호 푸시 → 새싹 안부"]
+        cweather["core:weather<br/>대략 위치 + 단기예보"]
+    end
+    seed["core:demo-seed<br/>시험·촬영용 데이터 (debug 전용)"]
+    shared["shared:*<br/>앱 셸 · Paper 디자인 시스템 · 잠금<br/>알림함 · 동기화 엔진 · Firebase"]
+    sdk["공개 SDK<br/>소셜 로그인 · 광고 · 권한 · 이미지 압축"]
+
+    app --> features
+    app -. debugImplementation .-> seed
+    features --> cores
+    cores --> shared
+    cores --> sdk
 ```
 
 - 앱 모듈은 Application·MainActivity 와 `di/`·`navigation/` 만 가진다. 화면은 feature 모듈에만 둔다.
@@ -34,28 +50,35 @@ shared:*                       앱 셸, Paper 디자인 시스템, 잠금, 알�
 
 ## 시작 흐름
 
-```
-플랫폼 스플래시(바탕색만) -> splash(버전 확인, 실패 시 차단)
-   -> 첫 실행: start   -> 잠금 켜짐: lock   -> 그 밖: today(성장 연출)
+```mermaid
+flowchart LR
+    osplash["플랫폼 스플래시<br/>바탕색만"] --> splash["splash<br/>버전 확인 (온라인 필수)"]
+    splash -->|"확인 실패"| blocked["차단"]
+    splash -->|"첫 실행"| onboard["start<br/>시작 화면"]
+    splash -->|"잠금 켜짐"| lockscr["lock<br/>잠금 해제"]
+    splash -->|"그 밖"| today["today<br/>성장 연출"]
 ```
 
 - 분기 규칙은 splash 모듈 한 곳에 있고, 목적지 route 는 앱이 받아 정한다. 스플래시는 다른 화면의 route 를 모른다.
-- 세 시작 route 는 한 집합(`launchFlowRoutes`)으로 관리한다. 이 집합이 하단 여백 0, 딥링크 보류, 복귀 잠금 제외의 단일 출처다. 한쪽만 고치면 잠금 화면에서 딥링크가 오늘로 새거나 시작 화면에 빈 띠가 생긴다.
-- 잠금 상태는 Application 이 콜드 스타트마다 되돌린다. 빠지면 이전 실행에서 풀린 상태가 남아 잠금 화면이 뜨지 않는다.
+- 세 시작 route 는 한 집합(`launchFlowRoutes`)으로 관리한다. 이 집합이 하단 여백 0, 딥링크 보류, 복귀 잠금 제외의 단일 출처다.
+- 잠금 상태는 Application 이 콜드 스타트마다 되돌린다.
 - 스플래시 그림은 갈 곳에 따라 고른다. 잠금·시작으로 가면 기본 씨앗만 보여 잠금 뒤 새싹 상태를 드러내지 않는다.
+
+> [!WARNING]
+> 시작 route 집합을 한쪽만 고치면 잠금 화면에서 딥링크가 오늘로 새거나 시작 화면에 빈 띠가 생긴다. Application 의 잠금 상태 되돌리기가 빠지면 이전 실행에서 풀린 상태가 남아 잠금 화면이 뜨지 않는다.
 
 ## 앱 셸
 
 `MainActivity` 는 공용 `ShellHostActivity` 를 상속하고, 셸은 앱 명세 하나(`sogonShellSpec`)로 선언한다.
 
-- 테마: 설정의 보기 값(시스템·밝게·어둡게, 글씨 단계, 내용 가리기)을 셸 테마 래퍼가 받아 적용한다. 밝은·어두운 팔레트는 `BrandTheme.kt` 한 곳에 있고 화면 코드에 색 리터럴을 두지 않는다. 글씨 배율은 대화상자·시트 창에도 내려 준다.
-- 광고: 하단 배너는 오늘 화면에만 있다(오늘이 바텀바를 열고 하위 화면이 닫는다). 종료 팝업은 공용 `HomeExitGuard` 가 오늘에서 앱을 떠날 때만 띄운다. 쓰기·잠금·스플래시·시작에는 광고가 없다.
-- 복귀 잠금: 백그라운드에 30초 이상 있다 돌아오면 지금 화면 위에 해제 화면을 덮는다. 풀면 떠나기 전 화면이 그대로고, 덮인 동안 배너는 갱신만 멈춘다.
-- 오버레이: 성장 연출·시작 흐름 중에는 공지 팝업을 막고, 첫 실행 권한 안내(알림·위치)는 시작 화면에도 띄운다.
+- **테마**: 설정의 보기 값(시스템·밝게·어둡게, 글씨 단계, 내용 가리기)을 셸 테마 래퍼가 받아 적용한다. 밝은·어두운 팔레트는 `BrandTheme.kt` 한 곳에 있고 화면 코드에 색 리터럴을 두지 않는다. 글씨 배율은 대화상자·시트 창에도 내려 준다.
+- **광고**: 하단 배너는 오늘 화면에만 있다(오늘이 바텀바를 열고 하위 화면이 닫는다). 종료 팝업은 공용 `HomeExitGuard` 가 오늘에서 앱을 떠날 때만 띄운다. 쓰기·잠금·스플래시·시작에는 광고가 없다.
+- **복귀 잠금**: 백그라운드에 30초 이상 있다 돌아오면 지금 화면 위에 해제 화면을 덮는다. 풀면 떠나기 전 화면이 그대로고, 덮인 동안 배너는 갱신만 멈춘다.
+- **오버레이**: 성장 연출·시작 흐름 중에는 공지 팝업을 막고, 첫 실행 권한 안내(알림·위치)는 시작 화면에도 띄운다.
 
 ## 딥링크
 
-host -> route 매핑 하나가 정본이다. 파싱·화이트리스트·신뢰 수준 검증은 공용 deeplink 디스패처가 하고, 앱 라우터는 검증이 끝난 host 를 옮기기만 한다.
+host -> route 매핑 하나가 기준이다. 파싱·화이트리스트·신뢰 수준 검증은 공용 deeplink 디스패처가 하고, 앱 라우터는 검증이 끝난 host 를 옮기기만 한다.
 
 - 시작 route(splash·start·lock)는 host 에 넣지 않는다. 외부에서 시작·잠금을 건너뛰는 경로를 만들지 않기 위해서다
 - 시작 흐름 route 에 있는 동안 들어온 링크(알림 탭 포함)는 큐에 두고 관문을 지난 뒤 소비한다
@@ -64,9 +87,14 @@ host -> route 매핑 하나가 정본이다. 파싱·화이트리스트·신뢰 
 
 기록·사진 썸네일·물 사건·새싹 상태·정원·해금·타임캡슐을 한 암호화 Room 에 둔다. 키는 공용 `database` 팩토리가 Keystore 로 관리한다.
 
-```
-쓰기 시트 -> DiaryRepository.save (한 트랜잭션)
-   = 기록 + 사진 썸네일 + 물 사건 + 새싹 상태(SproutRules.applyWater)
+```mermaid
+flowchart LR
+    sheet["쓰기 시트"] --> save["DiaryRepository.save<br/>한 트랜잭션"]
+    save --> entry["기록"]
+    save --> thumb["사진 썸네일"]
+    save --> water["물 사건"]
+    save --> sprout["새싹 상태<br/>SproutRules.applyWater"]
+    entry & thumb & water & sprout --> db[("암호화 Room")]
 ```
 
 - 기록 쓰기와 물 주기는 한 호출이다. 비·옮겨 심기·꾸미기는 새싹 저장소 한 곳이 쓴다. 물 사건은 기록과 따로 남아 기록을 고치거나 지워도 물·점수·연속 일수는 그대로다.
@@ -78,18 +106,31 @@ host -> route 매핑 하나가 정본이다. 파싱·화이트리스트·신뢰 
 
 로그인은 선택이다. 로그인하지 않아도 기기 안 기록은 그대로 열린다.
 
-```
-로그인(소셜 -> Firebase 세션) -> 기기 세션 시작 -> 동기화 요청(WorkManager)
-   -> 장부 어댑터가 로컬을 훑어 본문 해시로 변화 감지 -> cloud-sync 엔진 -> Firestore / Storage
+```mermaid
+sequenceDiagram
+    participant u as 사용자
+    participant acc as 계정 모듈
+    participant job as 동기화 작업
+    participant led as 장부 어댑터
+    participant eng as 동기화 엔진
+    participant srv as 서버
+    u->>acc: 소셜 로그인
+    acc->>srv: Firebase 세션 열기, 기기 세션 시작
+    acc->>job: 동기화 요청 (WorkManager)
+    job->>led: 로컬을 훑어 본문 해시로 바뀐 줄 찾기
+    led->>eng: 바뀐 줄
+    eng->>srv: Firestore · Storage 와 주고받기
 ```
 
-- 로컬 쓰기 길에는 동기화 표시를 넣지 않는다. 동기화 때마다 장부(`sync_ledger`)와 로컬을 견줘 바뀐 줄을 찾으므로 대기열 표가 따로 없고, 앱이 죽어도 변경이 남는다.
+- 로컬 쓰기 길에는 동기화 표시를 넣지 않는다. 동기화 때마다 장부와 로컬을 견줘 바뀐 줄을 찾으므로 대기열 표가 따로 없고, 앱이 죽어도 변경이 남는다.
 - 병합은 마지막 수정 시각이 이긴다. 다만 새싹 한 줄은 처음 맞출 때만 더 자란 쪽(점수 -> 준 물 -> 먼저 심은 쪽)을 남긴다. 새 기기에서 비로그인으로 쓰다 로그인해도 오래 키운 새싹이 지워지지 않게 하려는 규칙이다.
 - 사진 썸네일은 내용 해시를 id 로 써서 같은 사진을 한 번만 올린다. 원본 경로는 기기 안에만 있다.
 - 한 번에 한 기기만 활성이다(`device-session`). 다른 기기가 쓰는 중이면 '이 기기로 옮길까요' 를 묻는다. 오프라인에서는 막지 않는다.
 - 다른 계정 기록이 남은 기기에서는 사용자가 합치기·지우기를 고를 때까지 동기화하지 않는다. 다른 계정에 기록이 올라가는 사고를 막기 위해서다.
-- 기록은 데이터 키로 암호화해 올리지만 그 키도 서버에 보관한다. 종단간 암호화가 아니며 로그인 화면이 이 사실을 밝힌다.
 - 탈퇴는 서버 삭제가 끝난 뒤에만 기기 쪽 키·장부·계정 표시를 지운다. 기기 기록은 남는다.
+
+> [!NOTE]
+> 기록은 데이터 키로 암호화해 올리지만 그 키도 서버에 보관한다. 종단간 암호화가 아니며, 로그인 화면이 이 사실을 밝힌다.
 
 ## 알림 파이프라인
 
@@ -107,10 +148,71 @@ host -> route 매핑 하나가 정본이다. 파싱·화이트리스트·신뢰 
 ## 빌드와 보안 구성
 
 - **규약 플러그인**: 플레이버·서명은 `convention.android.application` 이 만든다. 앱에서 다시 선언하면 Gradle 설정이 실패한다
-- **NativeConfig**: 설정 JSON 을 빌드 때 암호화된 C 소스로 만들어 NDK 로 빌드하고 JNI 로 복호화한다
-- **빌드 전 검증**: release 의 필수 설정 키 누락, 운영 광고 ID 자리의 테스트 ID, 딥링크 스킴 불일치를 막는다
+- **NativeConfig**: 비밀 설정값은 소스에 적지 않는다. 설정 JSON 을 빌드 때 암호화된 C 소스로 만들어 NDK 로 빌드하고 런타임에 JNI 로 복호화한다
+- **매니페스트 자리표시자**: 매니페스트에 들어가야 하는 값(광고 앱 ID, 카카오 로그인 리다이렉트 스킴)만 빌드 때 플레이버별로 넣는다
+- **API 키**: 공공데이터 키는 앱에 두지 않는다. 서버 프록시가 App Check 로 호출자를 확인한 뒤 키를 붙인다
+- **빌드 전 검증**: release 의 필수 설정 키 누락(약관·처리방침 주소 포함), 운영 광고 ID 자리의 테스트 ID, 딥링크 스킴 불일치를 막는다
 - **창 보호**: 앱 잠금이 켜져 있거나 내용 가리기를 켜면 창을 FLAG_SECURE 로 둔다
 - **권한 최소화**: 정확한 위치·정확 알람은 매니페스트에서 제거하고, 위경도는 기기 안에서 예보 격자 번호로 바꾼 뒤 저장·로그하지 않는다
+- **릴리스**: R8 을 켠다
+- **Firebase**: 이 앱 전용 프로젝트를 쓰며 다른 앱 설정과 섞지 않는다. 서버 함수·보안 규칙·계약 기준은 별도 저장소에서 관리하고, 앱은 계약 사본으로 호출 모양을 대조한다
+
+### 빌드 명령
+
+```bash
+./gradlew :apps:sogon:assembleDevDebug      # 디버그 (dev)
+./gradlew :apps:sogon:assembleProdRelease   # 릴리스 (prod)
+./gradlew :apps:sogon:installDevDebug
+```
+
+### 운영 메모
+
+- 앱 이름은 `src/dev`·`src/prod` 의 문자열 리소스로 갈린다(dev 는 "소곤 DEV"). 기획상 Play 제목은 "소곤 - 틈틈이 쓰는 감정일기"다
+- 런처 아이콘은 세이지 바탕에 영문 워드마크 SOGON 과 잎 한 장이다
+- 테마는 시스템·밝게·어둡게 중 고른다. Paper 디자인 시스템(크림 바탕, 그림자 없음)에 강조색 세이지를 얹는다
+- 위치는 대략적 위치만 쓴다
+
+## 의존 모듈
+
+<details>
+<summary><b>앱 전용 모듈 21개</b></summary>
+
+| 모듈 | 역할 |
+|---|---|
+| `:apps:sogon` | 앱 조립 (Application, MainActivity, DI, 내비게이션, 시작 흐름) |
+| `core:diary` | 기록 모델·저장소 포트·오늘/달력/찾기 규칙·공용 기록 카드·route 상수 |
+| `core:sprout` | 새싹 규칙 상수·그림·물 주기 연출 |
+| `core:sprout-history` | 사건을 처음부터 되짚어 지난 시점 점수를 구하는 규칙 (읽기 전용) |
+| `core:database` | 암호화 Room 구현과 동기화 장부 어댑터 |
+| `core:cloud-account` | 로그인·동기화·기기 세션·탈퇴 조정 |
+| `core:daily-push` | 매일 저녁 신호 푸시를 받아 새싹 안부를 기기 안에서 판정 |
+| `core:weather` | 대략적 위치와 기상청 단기예보로 날씨 자동 기록 |
+| `core:demo-seed` | 시험·스토어 촬영용 데이터 (debug 빌드 전용) |
+| `feature:splash` · `onboarding` | 스플래시와 시작 화면 |
+| `feature:today` · `write` · `sprout` · `calendar` · `search` · `capsule` · `review` | 기록·새싹·돌아보기 화면 |
+| `feature:notifications` · `settings` · `account` | 알림함, 설정, 계정 화면 |
+
+</details>
+
+<details>
+<summary><b>공유 모듈과 공개 SDK</b></summary>
+
+| 분류 | 모듈 |
+|---|---|
+| 공개 SDK | 소셜 로그인 [sdk-kotlin-social-login](https://github.com/plumt/sdk-kotlin-social-login) (`net.plumt.sociallogin`), 사진 썸네일 압축 `net.plumt.image`, 광고 `net.plumt.ads` (공용 admob 어댑터 경유), 권한 `net.plumt.permission` |
+| 셸·화면 기반 | `common:app-shell`, `deeplink`, `navigation-base`, `designsystem`, `ui`, `theme-mode` |
+| 저장소 | `common:database` (Keystore 키로 여는 암호화 Room 팩토리) |
+| 계정·동기화 | `common:cloud-sync`, `device-session`, `account-deletion-core`, `social-account` |
+| 계정·동기화 Firebase 구현 | `firebase:auth`, `functions`, `firestore`, `database`, `cloud-sync-firebase`, `device-session-firebase`, `sync-heads-firebase` (사진 썸네일용 `storage` 는 `cloud-sync-firebase` 가 끌어온다) |
+| 기록 규칙 | `common:growth`, `growth-splash`, `period-stats`, `mood-stats`, `calendar`, `search`, `time-capsule`, `daily-reminder`, `text-proofread` |
+| 외부 데이터·기기 | `common:weather-kma`, `location-provider`, `permission`, `image-thumbnail`, `admob` |
+| 알림·알람 | `fundamental:local-notification`, `alarm` (부팅 뒤 알람 재예약) |
+| Firebase 공통 | `firebase:core`, `crashlytics`, `app-check`, `remote-config`, `messaging` |
+| 공용 화면 | `feature:lock:*`, `notification-inbox:*`, `app-update` (+ `splash-base`), `notice`, `permission-notice`, `remove-ads`, `image-picker`, `image-saver`, `chart`, `settings-ui`, `legal`, `webview`, `oss-licenses`, `account-deletion` |
+
+</details>
+
+외부 서비스는 Firebase(이 앱 전용 프로젝트), AdMob, Google·카카오·네이버 로그인, 기상청 단기예보(서버 프록시 경유)다.
 
 ## 주요 설계 결정
 
@@ -127,10 +229,15 @@ host -> route 매핑 하나가 정본이다. 파싱·화이트리스트·신뢰 
 
 ## 겪은 문제와 해결
 
-- **스플래시 성장 연출이 돌지 않음**: 암호화 DB 첫 열기가 1초 가까이 걸려 새싹 모양이 오기 전에 오늘로 넘어갔다. 최대 1.5초까지 모양을 기다리고, 끝내 모르면 연출 없이 간다
-- **움직임 줄이기에서 빈 오늘 화면이 비침**: 연출을 건너뛰면 첫 데이터 전 빈 화면이 보였다. 같은 그림을 제자리에 덮어 두다 새싹 카드가 그려지면 한 프레임에 걷는다
-- **시작 화면 크래시**: 런처 아이콘 배경을 `<shape>` 로 바꾸자 아이콘을 다시 그리는 시작 화면이 읽지 못했다. 배경을 색 자원으로 되돌렸다
-- **자정 넘어 저장한 물이 어제로 감**: 물 날짜를 기록 날짜로 정했다. 저장 버튼을 누른 순간의 현지 날짜로 정한다
-- **계정 전환 뒤 동기화 정지·썸네일 미업로드**: 새싹 장부만 남은 기기가 소유 확인에서 멈췄고, 사진 업로드 표시가 계정별이 아니어서 합친 뒤 썸네일이 안 올라갔다. 데이터 없는 기기는 묻지 않고 정리하고, 합치기도 장부를 비운다
-- **프로세스 종료 뒤 쓰던 글 유실**: 관문이 복원된 백스택을 버려 쓰기 시트가 사라졌다. 관문을 지난 뒤 앱이 보관본으로 쓰기 시트를 다시 열고, 시스템이 죽였다 되살린 실행만 보던 화면을 잇는다. 회전·폴드 재생성은 복원하지 않는다
-- **`FlowRow` 런타임 오류**: 설치된 foundation 버전과 맞지 않아 `NoSuchMethodError` 가 났다. 칩 줄은 가로 스크롤 한 줄로 그린다
+> [!WARNING]
+> 아래는 개발하며 실제로 밟은 문제들이다. 같은 구조를 건드릴 때 먼저 확인한다.
+
+| 문제 | 원인 | 해결 |
+|---|---|---|
+| 스플래시 성장 연출이 돌지 않음 | 암호화 DB 첫 열기가 1초 가까이 걸려 새싹 모양이 오기 전에 오늘로 넘어갔다 | 최대 1.5초까지 모양을 기다리고, 끝내 모르면 연출 없이 간다 |
+| 움직임 줄이기에서 빈 오늘 화면이 비침 | 연출을 건너뛰면 첫 데이터 전 빈 화면이 보였다 | 같은 그림을 제자리에 덮어 두다 새싹 카드가 그려지면 한 프레임에 걷는다 |
+| 시작 화면 크래시 | 런처 아이콘 배경을 `<shape>` 로 바꾸자 아이콘을 다시 그리는 시작 화면이 읽지 못했다 | 배경을 색 자원으로 되돌렸다 |
+| 자정 넘어 저장한 물이 어제로 감 | 물 날짜를 기록 날짜로 정했다 | 저장 버튼을 누른 순간의 현지 날짜로 정한다 |
+| 계정 전환 뒤 동기화 정지·썸네일 미업로드 | 새싹 장부만 남은 기기가 소유 확인에서 멈췄고, 사진 업로드 표시가 계정별이 아니었다 | 데이터 없는 기기는 묻지 않고 정리하고, 합치기도 장부를 비운다 |
+| 프로세스 종료 뒤 쓰던 글 유실 | 관문이 복원된 백스택을 버려 쓰기 시트가 사라졌다 | 관문을 지난 뒤 앱이 보관본으로 쓰기 시트를 다시 연다. 시스템이 죽였다 되살린 실행만 보던 화면을 잇고, 회전·폴드 재생성은 복원하지 않는다 |
+| `FlowRow` 런타임 오류 | 설치된 foundation 버전과 맞지 않아 `NoSuchMethodError` 가 났다 | 칩 줄은 가로 스크롤 한 줄로 그린다 |

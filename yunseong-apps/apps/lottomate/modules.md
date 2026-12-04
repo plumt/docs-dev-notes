@@ -1,6 +1,16 @@
-# Lottomate 모듈 구성
+# 로픽 모듈 구성
 
-앱 전용 모듈의 책임과 경계를 정리한다. 모듈 목록의 정본은 저장소 루트의 `settings.gradle.kts` 이고, 모든 모듈은 Convention Plugin 과 Version Catalog 로만 빌드를 구성한다.
+[← 로픽 README](README.md) · [아키텍처](architecture.md) · [릴리스 노트](release-notes.md)
+
+[core 모듈](#core-모듈-데이터도메인) · [feature 모듈](#feature-모듈-화면) · [공유 모듈](#공유-모듈-사용-지점) · [공개 SDK](#공개-sdk-사용-지점) · [의존 방향](#의존-방향-규칙)
+
+앱 전용 모듈 18개(앱 조립 1 · core 9 · feature 8)의 책임과 경계를 정리한다. 모듈 목록의 기준은 저장소 루트의 `settings.gradle.kts` 이고, 모든 모듈은 Convention Plugin 과 Version Catalog 로만 빌드를 구성한다.
+
+| 계층 | 모듈 | 하는 일 |
+|---|---|---|
+| core | 9개 | 데이터·도메인. 당첨번호, 당첨 확인, 카운트다운, 내 번호, 통계, 번호 불러오기, DB, 공통, 촬영용 데이터 |
+| feature | 8개 | 화면과 상태홀더. 스플래시, 탭 4개, 번호 입력 시트, 알림함, FCM 핸들러 |
+| 앱 | `:apps:lottomate` | 조립만 한다(Application, MainActivity, DI, 내비게이션) |
 
 ## core 모듈 (데이터·도메인)
 
@@ -51,6 +61,6 @@
 ## 의존 방향 규칙
 
 1. 앱 -> feature, core, shared
-2. feature -> core, shared (다른 feature 참조는 계층 가드 예외 소수만)
+2. feature -> core, shared (다른 feature 참조는 계층 검사 예외 소수만)
 3. core -> shared (feature 금지)
 4. 서로 의존하는 두 feature 중 한쪽은 상위(`my-numbers-overview` 와 `home` 이 `my-numbers` 를 의존하고 반대는 없다)

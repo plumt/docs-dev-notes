@@ -1,6 +1,19 @@
-# Lunar - 기능별 상세
+# 루나 기능 상세
+
+[← 루나 README](README.md) · [아키텍처](architecture.md) · [릴리스 노트](release-notes.md)
 
 각 항목은 feature 모듈 하나에 대응한다. 모든 화면은 `XxxScreen` 하나만 공개하고 본문 컴포저블은 숨긴다.
+
+| 화면 | 모듈 | 핵심 |
+|---|---|---|
+| [홈](#홈-featurehome) | `feature:home` | 오늘의 달 대시보드, 월출·월몰, 달 보기 날씨 |
+| [달력](#달력-featurecalendar) | `feature:calendar` | 월별 격자·목록, 삭망 시각 |
+| [달 탐구](#달-탐구-featureexplore) | `feature:explore` | 그 해의 슈퍼문·미니문·블루문 |
+| [이달의 하늘](#이달의-하늘-featuresky) | `feature:sky` | 천문현상 해설·일정, 위키백과 요약 |
+| [설정](#설정-featuresettings) | `feature:settings` | 알림 토글, 광고 제거, 정보 행 |
+| [알림](#알림-featurenotification) | `feature:notification` | FCM → 로컬 알림, 알림함 |
+| [스플래시](#스플래시-featuresplash) | `feature:splash` | 버전 확인, 홈 전환 |
+| [공통](#공통-corecommon) · [촬영용 데이터](#촬영용-데이터-coredemo-seed) · [테스트](#테스트) | `core:*` | 달 그림, 관측 지점, 테마 |
 
 ## 홈 (`feature:home`)
 
