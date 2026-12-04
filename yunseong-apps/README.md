@@ -1,6 +1,21 @@
+<div align="center">
+
 # yunseongApps
 
-Android 앱 8개와 공용 모듈을 한 저장소에서 관리하는 모노레포의 공개 문서입니다.
+**Android 앱 8개와 공용 모듈을 한 저장소에서 관리하는 모노레포의 공개 문서**
+
+![Apps](https://img.shields.io/badge/apps-8%20%2B%201%20sample-7c8cff)
+![Modules](https://img.shields.io/badge/Gradle%20modules-202-555)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7f52ff?logo=kotlin&logoColor=white)
+![Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202025.02.00-4285f4?logo=jetpackcompose&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-Android%2010%2B-3ddc84?logo=android&logoColor=white)
+
+[앱 현황](#앱-현황) · [모듈 구성](#모듈-구성) · [핵심 설계](#핵심-설계-요약) · [아키텍처](ARCHITECTURE.md) · [빌드·도구](docs/build-and-tooling.md)
+
+</div>
+
+---
+
 소스 저장소는 비공개이며, 이 저장소는 구조·설계 결정·모듈 책임을 설명하는 문서만 담습니다.
 
 ## 한눈에 보기
@@ -14,17 +29,19 @@ Android 앱 8개와 공용 모듈을 한 저장소에서 관리하는 모노레�
 
 ## 앱 현황
 
-| 앱 | 한 줄 소개 | 패키지 | Flavor | 문서 |
-|----|-----------|--------|--------|------|
-| Lottomate (로픽) | 로또 번호 관리, 당첨 확인, 통계, 당첨 푸시 알림. [Google Play](https://play.google.com/store/apps/details?id=com.plumt.lottomate) 출시, 1.0.8 | `com.plumt.lottomate` | dev / prod | [apps/lottomate](apps/lottomate/README.md) |
-| Lunar (루나) | 달 위상 대시보드와 달력, 달 이벤트 알림. [Google Play](https://play.google.com/store/apps/details?id=com.plumt.lunar) 출시, 1.3.10 | `com.plumt.lunar` | dev / prod | [apps/lunar](apps/lunar/README.md) |
-| QRScanner (큐링) | QR 다중 스캔, 생성, 이력. Play 내부 테스트, 1.0.5 (저장소 1.0.6) | `com.plumt.qrscanner` | dev / prod | [apps/qrscanner](apps/qrscanner/README.md) |
-| Diding (던잇) | 알람 기반 TODO·일정 관리. 미출시 | `com.plumt.diding` | dev / prod | [apps/diding](apps/diding/README.md) |
-| Moduta (모두타) | 서울시 버스·지하철 실시간 정보, 막차 알림, 지도. 미출시 | `com.plumt.moduta.seoul` | dev / prod | [apps/moduta](apps/moduta/README.md) |
-| Fxrate (원레이트) | 환율 조회와 임계값 알림, 홈 위젯. 미출시 | `com.plumt.fxrate` | dev / prod | [apps/fxrate](apps/fxrate/README.md) |
-| AirTalk (에어톡) | 종단간 암호화 채팅과 게시판. 미출시 | `com.plumt.airtalk` | dev / prod | [apps/airtalk](apps/airtalk/README.md) |
-| Sogon (소곤) | 틈틈이 쓰는 감정일기. 기록할수록 자라는 새싹, 타임캡슐, 달력·검색. 미출시 | `com.plumt.sogon` | dev / prod | [apps/sogon](apps/sogon/README.md) |
-| Inventory (견본) | 아직 채택 앱이 없는 공용 모듈을 한 앱에 엮어 컴파일·DI 그래프를 검증. 출시하지 않음 | `com.plumt.inventory` | dev / prod | [apps/inventory](apps/inventory/README.md) |
+| 앱 | 한 줄 소개 | 상태 | 버전 | 문서 |
+|----|-----------|------|------|------|
+| **로픽** · Lottomate | 로또 번호 관리, 당첨 확인, 통계, 당첨 푸시 알림 | [Google Play](https://play.google.com/store/apps/details?id=com.plumt.lottomate) | 1.0.8 | [문서](apps/lottomate/README.md) |
+| **루나** · Lunar | 달 위상 대시보드와 달력, 달 이벤트 알림 | [Google Play](https://play.google.com/store/apps/details?id=com.plumt.lunar) | 1.3.10 | [문서](apps/lunar/README.md) |
+| **큐링** · QRScanner | QR 다중 스캔, 생성, 이력 | Play 내부 테스트 | 1.0.5 (저장소 1.0.6) | [문서](apps/qrscanner/README.md) |
+| **던잇** · Diding | 알람 기반 TODO·일정 관리 | 개발 중 | - | [문서](apps/diding/README.md) |
+| **모두타** · Moduta | 서울시 버스·지하철 실시간 정보, 막차 알림, 지도 | 개발 중 | - | [문서](apps/moduta/README.md) |
+| **원레이트** · Fxrate | 환율 조회와 임계값 알림, 홈 위젯 | 개발 중 | - | [문서](apps/fxrate/README.md) |
+| **에어톡** · AirTalk | 종단간 암호화 채팅과 게시판 | 개발 중 | - | [문서](apps/airtalk/README.md) |
+| **소곤** · Sogon | 틈틈이 쓰는 감정일기. 기록할수록 자라는 새싹, 타임캡슐, 달력·검색 | 개발 중 | - | [문서](apps/sogon/README.md) |
+| **견본** · Inventory | 아직 채택 앱이 없는 공용 모듈을 한 앱에 엮어 컴파일·DI 그래프를 검증 | 출시하지 않음 | - | [문서](apps/inventory/README.md) |
+
+패키지는 모두 `com.plumt.<앱>` 형식입니다(Moduta 만 지역판을 염두에 둔 `com.plumt.moduta.seoul`).
 
 모든 앱이 dev/prod 환경 flavor를 갖습니다(debug·release 빌드 타입과 조합해 4개 변형이며, dev 용 release 변형은 만들지 않습니다). 앱 모듈에는 조립 코드(Application, MainActivity, 내비게이션, DI 바인딩)만 두고,
 기능은 `apps/<앱>/core`, `apps/<앱>/feature` 하위 모듈에 둡니다.

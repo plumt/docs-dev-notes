@@ -25,8 +25,8 @@ Markdown 문서만 있다. 빌드·테스트·실행 명령은 없다. 이미지
 | [yunseong-apps/docs/backend-and-web.md](yunseong-apps/docs/backend-and-web.md) | 서버·웹과 앱의 계약 |
 | [yunseong-apps/shared/core.md](yunseong-apps/shared/core.md) | shared core 모듈 개요(하위 `shared/core/*.md`) |
 | [yunseong-apps/shared/feature.md](yunseong-apps/shared/feature.md) | shared feature 모듈 개요(하위 `shared/feature/*.md`) |
-| [yunseong-apps/apps/](yunseong-apps/apps/) | 앱별 README·architecture·features 노트(앱마다 폴더) |
-| [yunseong-apps/templates/app-template.md](yunseong-apps/templates/app-template.md) | 새 앱 문서를 쓸 때 양식 |
+| [yunseong-apps/apps/](yunseong-apps/apps/) | 앱별 README·architecture·features·release-notes 노트(앱마다 폴더) |
+| [yunseong-apps/templates/app-template.md](yunseong-apps/templates/app-template.md) | 새 앱 문서를 쓸 때 양식(파일 구성, 배지·Mermaid·알림 규칙) |
 | [mattermost/README.md](mattermost/README.md) | 셀프호스팅 메신저 스택 복원 글 목록 |
 | [homeserver/README.md](homeserver/README.md) | 홈서버 노트 목차(자동 기동, nginx, 인증서 갱신, 점검·백업) |
 | [homeserver/boot-and-process-recovery.md](homeserver/boot-and-process-recovery.md) | 재부팅 후 풀스택 기동 순서, pm2 데몬 복구 |
