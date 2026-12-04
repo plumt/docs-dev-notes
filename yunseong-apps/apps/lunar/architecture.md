@@ -119,7 +119,7 @@ flowchart LR
     svc --> router[메시지 라우터]
     router --> handler[달 이벤트 핸들러]
     handler --> toggle{"알림 토글<br/>켜짐?"}
-    toggle -- 예 --> out["로컬 알림<br/>+ 알림함 저장"]
+    toggle -- 예 --> shownoti["로컬 알림<br/>+ 알림함 저장"]
     toggle -- 아니오 --> drop[버림]
 ```
 

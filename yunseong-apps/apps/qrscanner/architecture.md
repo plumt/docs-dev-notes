@@ -59,13 +59,13 @@ flowchart LR
 sequenceDiagram
     participant s as 결과 시트
     participant r as 기기 규칙
-    participant x as 단축 주소 추적
+    participant t as 단축 주소 추적
     participant w as 서버 함수 (Web Risk)
     s->>r: 처음 주소 판정
     r-->>s: 주의 여부를 바로 표시
     opt 단축 주소일 때
-        s->>x: 헤더만 받아 리다이렉트 추적 (횟수·시간 상한)
-        x-->>s: 도착 주소
+        s->>t: 헤더만 받아 리다이렉트 추적 (횟수·시간 상한)
+        t-->>s: 도착 주소
         s->>r: 도착 주소도 규칙 판정
     end
     s->>w: 두 주소를 동시에 조회
