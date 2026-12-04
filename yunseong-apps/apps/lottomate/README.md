@@ -45,13 +45,14 @@ Jetpack Compose 로 만든 로또 관리 앱이다. 당첨번호 조회·동기�
 
 ### Shared Modules
 - feature: `chart`, `notification-inbox`(impl/ui), `notification-settings`, `app-update`, `notice`, `permission-notice`, `remove-ads`, `oss-licenses`, `settings-ui`, `webview`, `image-picker`
-- core: `common:app-shell`, `common:designsystem`, `common:database`, `common:time-sync`, `common:admob`, `common:billing`, `common:permission`, `fundamental:common`, `firebase:{firestore,crashlytics,remote-config,messaging,app-check}`
+- core: `common:app-shell`, `common:ui-base`, `common:designsystem`, `common:database`, `common:admob`, `common:billing`, `common:permission`, `fundamental:common`, `firebase:{firestore,crashlytics,remote-config,messaging,app-check}`
 - 공용 순수 로직: `recurrence`(카운트다운), `ttl-cache`(최신 회차 캐시), `transaction`(여러 건 저장), `period-stats`(구매 연속·월별 집계)
 
 ### 공개 SDK
 - `net.plumt.qr`: 카메라·사진 QR 인식
 - `net.plumt.permission`: 카메라·알림 권한 요청
 - `net.plumt.ads`: 공용 `admob` 모듈이 감싸는 광고 SDK
+- `net.plumt.time`: 서버 시각 보정. 앱의 어댑터가 `TimeProvider` 보정 계약으로 감싼다(2026-12 공용 `time-sync` 모듈을 대체)
 
 ### External Services
 - **Firebase**: Crashlytics, Cloud Messaging, Remote Config, Firestore, App Check. 당첨번호 수집과 푸시 발송은 별도 저장소의 서버가 맡는다
@@ -72,23 +73,23 @@ Jetpack Compose 로 만든 로또 관리 앱이다. 당첨번호 조회·동기�
 ## Testing
 
 ```bash
-./gradlew :apps:lottomate:test                 # 유닛·스크린샷 테스트
+./gradlew :apps:lottomate:testDebugUnitTest    # 유닛·스크린샷 테스트
 ```
 
-화면 스크린샷 테스트(Roborazzi)와 testTag 기반 E2E 스모크 시나리오가 있다. 스토어 스크린샷은 debug 빌드에만 들어가는 `core:demo-seed` 로 "몇 주 쓴 사용자" 데이터를 심어 찍는다.
+화면 스크린샷 테스트(Roborazzi)는 기준 이미지를 저장소에 커밋하고 차이를 실패로 잡는다. testTag 기반 E2E 스모크 시나리오, 로또 번호·카운트다운 속성 테스트, Kover 커버리지 래칫 게이트(앱 합산 커버리지가 기준선보다 0.5%p 넘게 떨어지면 실패)가 있다. 스토어 스크린샷과 E2E 는 debug 빌드에만 들어가는 `core:demo-seed` 로 "몇 주 쓴 사용자" 데이터와 알림함 항목을 심어 찍는다.
 
 ## Architecture 요약
 
 - **UI**: Jetpack Compose + Material 3, 공용 Paper 디자인 시스템 위의 라이트 고정 브랜드 테마
 - **DI**: Hilt
-- **Navigation**: Navigation Compose, 목적지가 바텀바 표시를 직접 켜고 끈다
+- **Navigation**: Navigation Compose, 목적지가 바텀바 표시를 직접 켜고 끈다. 탭 이동·푸시·뒤로 전환과 바텀바 슬라이드는 가족 앱 공통 규칙을 따른다
 - **패턴**: Clean Architecture + MVVM/MVI(`onIntent`), core(data/domain)와 feature(UI)로 계층 분리
 - **Security**: NDK/JNI 암호화 설정, SQLCipher 암호화 Room DB, 릴리스에서 `Log` 호출 제거
 - **Build System**: Convention Plugins + Version Catalog
 
 ## Notes
 
-- API 키와 URL 은 저장소 밖 설정 파일에서 빌드 때 읽고 소스 리터럴로 두지 않는다
+- API 키와 URL 은 앱별 설정 파일(내용 비공개)에서 빌드 때 읽고 소스 리터럴로 두지 않는다
 - Firebase 설정 파일과 서명 키는 공개하지 않는다
 
 ## Release Notes

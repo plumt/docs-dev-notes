@@ -3,10 +3,12 @@
 ## Basic Information
 
 - **App Name**: 모두타 (dev 플레이버는 "모두타 DEV")
+- **Package ID**: `com.plumt.moduta.seoul` (dev 플레이버는 `.dev` 접미사. 지역판 확장을 염두에 둔 `com.plumt.moduta.<지역>` 형식)
 - **Version**: 1.0.0 (1)
 - **Min SDK / Target SDK**: 29 / 36
 - **Status**: 미출시 (개발 중)
 - **Gradle 경로**: `:apps:moduta`
+- **모듈 수**: 14개 (앱 조립 1 + core 6 + feature 7)
 - **플레이버**: `dev` · `prod` (규약 플러그인이 생성)
 
 ## Description
@@ -25,6 +27,7 @@
 - **막차 알림**: 역·정류장의 막차 출발 N분 전 로컬 알림 규칙을 저장하고 예약한다
 - **홈 위젯**: 즐겨찾기 정류장·역 한 곳의 도착정보를 Glance 위젯으로 띄운다
 - **스플래시**: 버전 확인 게이트. 확인에 실패하면 오프라인 새 실행을 막는다
+- **접근권한 안내**: 처음 설치했을 때(또는 안내 목록에 새 권한이 생겼을 때) 스플래시 다음에 위치·알림·정확 알람 권한을 쓰는 이유를 한 번 보인다. 모두 선택 권한이다
 - **광고**: AdMob 배너·네이티브·종료 팝업
 
 ## Dependencies
@@ -41,11 +44,11 @@
 - `:apps:moduta:feature:splash` - 버전 확인 게이트
 
 ### 공유 모듈
-- 앱 셸·내비게이션·Paper 디자인 시스템: `app-shell`, `designsystem`, `widget-base`
+- 앱 셸·내비게이션·Paper 디자인 시스템: `app-shell`, `designsystem`, `widget-base`, `deeplink`(위젯이 여는 링크)
 - 데이터·기반: `network`, `database`(SQLCipher 팩토리), `favorites`, `location-provider`, `air-quality`, `fundamental:{common,alarm,local-notification}`
 - 공용 순수 로직: `service-day`(자정이 아닌 시각에 바뀌는 운행일), `recurrence`(요일 반복 규칙)
 - 권한: 공개 SDK `net.plumt.permission` + 연결 모듈 `shared:core:common:permission`
-- 수익·운영: `admob`, `billing`, `remove-ads`, `notice`, `legal`, `webview`, `permission-notice`, `app-update`
+- 수익·운영: `admob`, `billing`, `remove-ads`, `notice`, `legal`, `webview`, `permission-notice`, `app-update`, `settings-ui`, `oss-licenses`
 - Firebase: `crashlytics`, `app-check`
 
 ### 외부 서비스
@@ -65,7 +68,7 @@
 ./gradlew :apps:moduta:assembleDevDebug
 ./gradlew :apps:moduta:assembleProdRelease
 ./gradlew :apps:moduta:installDevDebug
-./gradlew :apps:moduta:test
+./gradlew :apps:moduta:testDebugUnitTest
 ```
 
 플레이버·서명은 규약 플러그인이 만들므로 앱 모듈에서 다시 선언하지 않는다. release 는 R8 축소를 켠다.
@@ -80,4 +83,5 @@
 
 - 카카오맵 SDK 는 Application 에서 초기화하고, SDK 가 매니페스트도 직접 읽어 같은 키를 매니페스트 placeholder 로도 넣는다. 두 경로가 같은 플레이버 값을 보게 유지한다
 - 자동 백업은 꺼져 있다. 암호화 DB 는 복원해도 열리지 않는다
+- Android 12 이상 시스템 스플래시는 아이콘 없이 바탕색만 보이고, 창 바탕도 앱 바탕과 같은 색으로 맞췄다. 앱 스플래시가 같은 바탕 위에 그림을 그린다(2026-12)
 - 날씨 기능은 데이터 출처가 달라 범위에서 제외했다

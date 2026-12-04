@@ -12,7 +12,7 @@ Clean Architecture와 Modular Architecture를 기반으로, 새 앱을 만들 �
 ┌──────────────────────────────────────────────────────┐
 │              Apps (apps/*)                           │  조립 전용: Application, MainActivity,
 │  lottomate, lunar, qrscanner, diding, moduta,        │  내비게이션, DI 바인딩
-│  fxrate, airtalk, inventory(견본)                    │
+│  fxrate, airtalk, sogon, inventory(견본)             │
 └────────────────────────┬─────────────────────────────┘
                          │
 ┌────────────────────────▼─────────────────────────────┐
@@ -20,17 +20,17 @@ Clean Architecture와 Modular Architecture를 기반으로, 새 앱을 만들 �
 └────────────────────────┬─────────────────────────────┘
                          │
 ┌────────────────────────▼─────────────────────────────┐
-│         Shared Feature (shared/feature/*)            │  여러 앱이 공유하는 기능 (28개)
+│         Shared Feature (shared/feature/*)            │  여러 앱이 공유하는 기능 (24개)
 └────────────────────────┬─────────────────────────────┘
                          │
 ┌────────────────────────▼─────────────────────────────┐
-│         Shared Core (shared/core/*)                  │  공통 인프라 (56개)
+│         Shared Core (shared/core/*)                  │  공통 인프라 (69개)
 │  fundamental / common / firebase                     │
 └──────────────────────────────────────────────────────┘
 ```
 
-총 172개 모듈입니다. Shared Core는 fundamental 4, common 42, firebase 10이고,
-Shared Feature는 28개, 앱 전용 모듈은 앱마다 4~21개입니다. 달 천문 계산, 권한, QR 모듈은 공개 SDK 로 옮겨 더 이상 이 저장소의 모듈이 아닙니다.
+총 202개 모듈입니다. Shared Core는 fundamental 4, common 52, firebase 13이고,
+Shared Feature는 24개, 앱 전용 모듈은 109개(앱마다 4~21개)입니다. 달 천문 계산, 권한, QR, 이미지 압축, 소셜 로그인, 시각 보정 모듈은 공개 SDK 로 옮겨 더 이상 이 저장소의 모듈이 아닙니다.
 
 shared 모듈 문서는 [shared/core](shared/core.md), [shared/feature](shared/feature.md)에 있습니다.
 
@@ -53,7 +53,9 @@ shared 모듈 문서는 [shared/core](shared/core.md), [shared/feature](shared/f
 5. 앱 feature 간 참조 금지 (화면 부품 재사용만 allowlist)
 6. 앱 core는 같은 앱의 feature를 참조할 수 없다
 
-위반하면 configure 단계에서 빌드가 실패합니다. 규칙 4의 allowlist는 현재 비어 있습니다.
+위반하면 configure 단계에서 빌드가 실패합니다. 규칙 4의 allowlist는 비어 있고, 규칙 5의 allowlist에는
+Lottomate의 화면 부품 재사용 3쌍(홈이 번호 입력 시트·통계 이력 행을 띄우는 경우 등)만 사유와 함께 등록돼 있습니다.
+여러 화면이 함께 쓰는 데이터·도메인은 allowlist에 넣지 않고 앱 core로 옮깁니다.
 모듈 안쪽 계층(`domain` 패키지가 Room, Retrofit, `android.*`를 import하지 않기)은 별도 검사 스크립트가 봅니다.
 
 ### 포트 인터페이스 패턴
@@ -63,18 +65,36 @@ shared 모듈 문서는 [shared/core](shared/core.md), [shared/feature](shared/f
 
 딥링크가 대표 사례입니다. `DeepLinkRouter` 계약은 deeplink 모듈이 갖고, `navigation-base`는 host-to-route 매핑 표만 받는
 표준 구현체(`MapRouteDeepLinkRouter`)를 제공합니다. 앱은 매핑 표만 주입하므로 앱마다 라우터 클래스를 새로 만들지 않습니다.
+`AttachableDeepLinkRouter`를 `DeepLinkRouter`로 노출하는 별칭 바인딩은 `app-shell`이 한 번만 제공하므로 앱이 다시 선언하면 중복 바인딩으로 컴파일이 멈춥니다.
 `AppLaunchInfo`처럼 하위 모듈이 `MainActivity`를 알아야 할 때도 직접 참조하지 않고 포트로 받습니다.
+
+dev·prod 환경도 포트로 받습니다. 환경의 근원은 앱 플레이버(`BuildConfig.IS_PROD`) 하나이고, 앱은 `AppEnvironmentConfig` 설정값만 넘기며
+공용 모듈이 `AppEnvironment`를 만듭니다. 설정값에는 기본 바인딩이 없어 앱이 빠뜨리면 Hilt 컴파일 오류가 납니다.
+라이브러리 모듈이 빌드 타입이나 `applicationId` 문자열로 환경을 추론하면 prodDebug·devRelease에서 틀리기 때문입니다.
 
 ## 앱 모듈 규격
 
-앱은 주제만 다르고 뼈대는 같아야 하므로 세 가지를 빌드로 막습니다.
+앱은 주제만 다르고 뼈대는 같아야 하므로 규격을 문서가 아니라 Guard로 빌드에서 막습니다.
+Guard는 규약 플러그인이 적용될 때 함께 걸려 configure 단계에서 위반을 찾고 빌드를 세웁니다. 지금 8종입니다.
 
-- 앱 모듈 패키지 루트에는 `Application`, `MainActivity`, `di/`, `navigation/`만 허용합니다 (`AppModuleShapeGuard`).
+| Guard | 막는 것 | 대상 |
+|---|---|---|
+| `DependencyLayerGuard` | 위 의존성 6규칙 위반 | 앱·라이브러리 |
+| `ModuleConventionGuard` | 화면 모듈의 `library + hilt + compose` 손조합, `plugins { }` 선언 순서 불일치 | 앱·라이브러리 |
+| `AppModuleShapeGuard` | 앱 모듈에 조립 이외의 파일·중첩 디렉터리·Android 컴포넌트 | 앱 |
+| `FirebaseConfigGuard` | Firebase 모듈에 닿는데 `google-services` 설정이 없음 | 앱 |
+| `AdIdVariantGuard` | 구글 테스트 광고 ID가 `debug { }` 밖에 고정됨 | 앱 |
+| `ConsumerRulesGuard` | 리플렉션 직렬화 DTO가 있는데 `consumer-rules.pro`에 keep 규칙이 없음 | 라이브러리 |
+| `MigrationSafetyGuard` | 마이그레이션도 명시적 허용도 없는 파괴적 DB 마이그레이션 | 라이브러리 |
+| `HiltWorkerGuard` | `@HiltWorker`가 있는데 androidx.hilt 컴파일러가 없음(워커가 조용히 안 만들어짐) | 앱·라이브러리 |
+
+- 앱 모듈 패키지 루트에는 `Application`, `MainActivity`, `di/`, `navigation/`만 허용합니다.
   `di/` 아래로 숨기는 우회와 이름을 바꾼 Service·Receiver·Provider·Activity·Worker도 기능으로 보고 막습니다.
-- 화면 모듈은 `convention.feature`를 씁니다. `library + hilt + compose` 손조합은 금지입니다 (`ModuleConventionGuard`).
-- Firebase 모듈을 쓰면 `google-services` 설정이 있어야 합니다 (`FirebaseConfigGuard`).
+- 화면 모듈 판정은 문자열 포함이 아니라 경로 마디(`feature`·`screen` 등)로 합니다. 이름 짓기로 규칙을 빠져나가지 못하게 하려는 것입니다.
+- 각 Guard는 `-Pskip...=true` 긴급 우회 플래그가 있지만 커밋 전에 되돌립니다.
+- dev/prod 플레이버, 서명, buildTypes는 앱이 다시 적지 않고 `convention.android.application`이 등록된 앱 목록을 보고 만듭니다.
 
-예외 목록(`ALLOWLIST`)은 비어 있고, 모든 앱이 규격을 지킵니다.
+`AppModuleShapeGuard`의 예외 목록(`ALLOWLIST`)은 비어 있고, 모든 앱이 규격을 지킵니다.
 
 ## 새 기능을 어디에 만드는가
 
@@ -96,9 +116,43 @@ shared 모듈 문서는 [shared/core](shared/core.md), [shared/feature](shared/f
 | 동작하는 기본값이 필요 | `@BindsOptionalOf` + `orElseGet { 기본값 }` |
 | 앱마다 반드시 달라야 함 | 기본 바인딩을 만들지 않아 누락 시 컴파일 실패 |
 | 앱이 쓰겠다고 한 기능이 조용히 안 도는 것 | 금지 (no-op 기본 바인딩 등) |
+| 화면 외관 | Composable 슬롯 (`AppShell`의 `bottomBar`·`content` 등) |
 
 판정 질문은 "앱이 그 기능을 쓰려고 의도했는가"입니다. 의도했는데 배선이 빠졌다면 컴파일 실패로 만들어야 하고,
 조용히 안 도는 구조는 만들지 않습니다.
+
+## 새 앱 골격 (생성기)
+
+새 앱은 다른 앱을 복사하지 않고 생성 스크립트(`create-app.sh`)로 만듭니다. 만든 직후 빌드되고 문서 검사기와 단위 테스트를 통과하는 모양입니다.
+
+| 생성물 | 모양 |
+|---|---|
+| 앱 `build.gradle.kts` | 규약 플러그인과 빌드 전 검증 설정. 버전은 0.0.1(1)에서 시작하고 1.0.0은 첫 출시 때 사람이 올림 |
+| `<Name>Application` | 공용 `StartupApplication` 상속(공용 초기화 자동) |
+| `MainActivity` | `ShellHostActivity` 상속, `AppShellSpec` 하나를 넘김 |
+| `di/` | 딥링크 host→route 맵 하나(화이트리스트와 라우터가 여기서 파생), 오류 보고 바인딩, 환경 설정값 |
+| `navigation/` | 탭 목록(`Screen`), 셸 명세, 테마 한 곳(`BrandTheme`), 첫 실행 권한 안내 목록, 공용 전환을 쓰는 NavGraph |
+| `feature/<이름>` | `convention.feature` 화면 모듈. 자기 목적지를 `@IntoSet`으로 자가등록하고, 순서는 옵션에 적은 차례대로 정해짐 |
+| `core/database` | 옵션일 때만. Room 모듈 |
+| 앱 문서·E2E | `AGENTS.md`, `docs/` 한 벌, 스모크 시나리오, 재사용 확정표 |
+
+- 설정 파일·네이티브 소스는 생성기가 쓰지 않습니다. 규약 플러그인이 첫 빌드 때 빈 스텁을 만듭니다.
+- 플레이버·서명은 앱 build 파일에 적지 않고 규약 플러그인의 앱 목록 등록만 합니다.
+- feature 모듈을 나중에 붙일 때는 모듈 생성 스크립트와 `dev.py wire`가 의존 줄·딥링크 맵·탭 목록을 멱등으로 더합니다. 자가등록이라 NavGraph는 열지 않습니다.
+- 설정 화면은 만들지 않습니다. 설정 feature를 붙일 때 공용 `SettingsScaffold`의 표준 슬롯을 채웁니다.
+
+## 에러 전파 경계
+
+모든 모듈의 `catch`·`runCatching`·`Flow.catch`가 같은 규칙을 따르고, 회귀는 검사 스크립트(`check-error-propagation.py`)가 막습니다.
+
+- core·feature 모듈은 에러를 삼키지 않고 크래시 리포트에 직접 보내지 않습니다. 원인(`Throwable`)을 담아 다시 던지거나 `Result`·`Failed(cause)` 같은 값으로 올립니다.
+- 보고는 실패가 더 올라갈 곳이 없는 경계에서 한 번만 합니다. 경계는 ViewModel, Worker, Receiver, Service, FCM 핸들러, Activity, `Application`, 장수 코루틴 스코프입니다.
+- Composable은 경계가 아닙니다. 결과를 콜백으로 Activity·ViewModel에 넘깁니다(딥링크 배선 결과는 `DeepLinkHostActivity`가 보고).
+- 보고 도착지(Crashlytics 또는 logcat)는 앱 루트 모듈이 `CrashReporter` 바인딩으로 정합니다. Crashlytics를 직접 의존하는 것은 앱 모듈뿐입니다.
+- 연결 실패는 예상된 실패라 보고하지 않고 화면 상태만 바꿉니다. 연결 실패 판정 함수는 공용 하나만 씁니다.
+- 취소(`CancellationException`)는 보고하지 않고 다시 던집니다.
+- 국소 처리(삼키기)는 닫힌 사유 목록(입력 검증, 파싱 폴백, 기능 탐지, 없음이 정상, best-effort 정리 등)에 해당할 때만 하고, 그 자리에 사유를 주석으로 남깁니다.
+- 주 작업은 성공했지만 데이터가 버려진 "회복된 손실"은 던질 수도 삼킬 수도 없어 필수 리스너 포트로 올리고 앱이 보고합니다.
 
 ## 아키텍처 패턴
 
@@ -123,11 +177,27 @@ shared 모듈 문서는 [shared/core](shared/core.md), [shared/feature](shared/f
 
 ### 앱 셸과 화면 자가등록
 
-- `app-shell`: 바텀 탭 바(`AppBottomNavigationBar`), Scaffold 셸(`AppShell`), 딥링크 호스트 Activity(`DeepLinkHostActivity`),
-  라우터 포트 바인딩을 공용화했습니다. 앱은 탭 목록, 테마, NavGraph 호출만 남깁니다.
-- `navigation-base`의 `FeatureDestination` 계약으로 feature 모듈이 자기 화면을 `@IntoSet`으로 등록하면, 앱 NavGraph는
-  등록된 목적지를 소비만 합니다. 옵트인이라 등록이 없는 앱은 빈 집합으로 기존 방식 그대로 동작합니다.
-  앱 정책을 담는 화면(스플래시 등)은 앱이 계속 소유합니다.
+`MainActivity`와 바텀 내비게이션의 껍데기는 앱마다 새로 쓰지 않습니다. 2026-11에 공용 셸 호스트를 도입해
+앱 8개(견본 제외)가 모두 `ShellHostActivity`를 상속하고, 셸 명세 `AppShellSpec` 하나를 `setShellContent`에 넘깁니다.
+NavHost는 앱이 소유하고 명세에 넣지 않습니다. 견본 Inventory만 한 단계 아래인 `DeepLinkHostActivity` 위에 직접 조립합니다.
+
+| 조각 | 위치 | 하는 일 |
+|---|---|---|
+| `DeepLinkHostActivity` | app-shell | 딥링크 주입 필드, `onNewIntent` 큐잉, 앱이 서명한 자기 링크 디스패치, 실패 보고 |
+| `ShellHostActivity` | app-shell | 위를 상속해 명세에서 테마·관문 복원·딥링크 배선·공용 오버레이·셸을 파생 |
+| `AppShellSpec` | app-shell | 탭 목록, 관문(스플래시) 라우트, 테마, 바텀바 슬롯, 앱 전용 오버레이, 딥링크 배선 방식 |
+| `AppShell` · `AppBottomNavigationBar` | app-shell | Scaffold 셸과 바텀 탭 바. 탭 전환 백스택 옵션은 고정이라 파라미터로 열지 않음 |
+| `ShellOverlay` · `LaunchGate` | navigation-base | 공용 모듈이 셸 위에 그릴 오버레이(`@IntoSet`)와 시작 관문 통과 여부(옵션) |
+
+- 앱마다 다른 점은 없애지 않고 명세의 데이터로 받습니다(탭·아이콘, 하단 패딩 제외 라우트, 배너 광고를 얹은 바텀바 등).
+- 라우트별 대기·폐기 규칙이 있는 앱(AirTalk, Sogon)은 `DeepLinkWiring.Custom`으로 전용 딥링크 배선을 넘깁니다.
+- `enqueueLaunchDeepLink()` 호출 지점은 앱에 남깁니다. 앱마다 초기화 순서가 달라 베이스로 끌어올리면 순서가 뒤집히기 때문입니다.
+- 공용 오버레이는 NavHost 밖에서 그립니다. 안으로 들어가면 `hiltViewModel()` 범위가 바뀝니다.
+
+`navigation-base`의 `FeatureDestination` 계약으로 feature 모듈이 자기 화면을 `@IntoSet`으로 등록하면, 앱 NavGraph는
+등록된 목적지를 소비만 합니다. 옵트인이라 등록이 없는 앱은 빈 집합으로 기존 방식 그대로 동작합니다.
+앱 정책을 담는 화면(스플래시 등)은 앱이 계속 소유합니다. 라우트의 단일 출처는 목적지 구현체의 `ROUTE` 상수이고,
+탭 정의와 딥링크 매핑이 그 상수를 참조합니다.
 
 ### api/impl 컨테이너 모듈 패턴
 
@@ -147,27 +217,29 @@ shared/feature/notification-inbox/
 - Room `@Entity`는 api에 두지 않고, 공개 API가 ML Kit, Biometric, Compose 타입을 노출하지 않게 합니다.
 - 앱은 보통 `-impl`과 `-ui`를 의존합니다.
 
-### Provider + Registry 패턴 (소셜 로그인)
+### 소셜 로그인 (공개 SDK 조립)
 
-소셜 로그인은 계약을 한 모듈에, 구현을 제공자별 모듈에 두고 Hilt 멀티바인딩으로 모읍니다.
+소셜 로그인은 공개 SDK(`net.plumt.sociallogin`)를 쓰고, 저장소에는 공용 소셜 로그인 모듈이 없습니다(2026-12 삭제).
+SDK도 계약(core)과 제공자별 아티팩트(Google, Kakao, Naver)로 나뉘어 있어, 앱은 필요한 수단만 의존합니다.
 
-- 소셜 로그인: `social-login-core` 계약과 Google, Kakao, Naver 구현을 모듈로 분리해, 카카오만 쓰는 앱의 컴파일 경로에서
-  Credential Manager, Firebase Auth, 네이버 SDK가 빠집니다. 미등록 타입은 예외 대신 `NotSupported` 결과를 돌려줍니다.
-  키는 앱이 NativeConfig 경유로 제공합니다.
+- 조립은 앱의 `di/` 한 곳에서 합니다. 수단별 Provider를 설정 빌더에 등록해 로그인 매니저를 싱글턴으로 제공합니다. 채택 앱은 Sogon, AirTalk입니다.
+- 키는 앱이 NativeConfig 경유로 제공합니다. 키가 없는 수단은 버튼을 그리지 않습니다.
+- 설정 형식이 틀린 수단은 빼고 보고해, 앱 시작에서 죽지 않게 합니다.
 
 ### 범용 기능의 공개 SDK 분리
 
 앱과 무관하게 쓸 수 있는 기능은 공개 SDK(`sdk-kotlin-*`, Maven Central `net.plumt.*`)로 옮기고, 저장소에는 Hilt 연결 코드만 남깁니다.
-2026-11 기준 달 계산, 권한, QR 스캔·생성, 광고가 옮겨졌고 소셜 로그인과 시간 보정이 옮기는 중입니다.
+2026-12 기준 달 계산, 권한, QR 스캔·생성, 광고, 이미지 압축, 소셜 로그인, 시각 보정이 옮겨졌습니다.
 
 - 옮길 때는 앱이 쓰던 공개 API 를 어댑터 모듈이 그대로 유지해, SDK 전환 커밋에서 앱 코드가 바뀌지 않게 합니다(광고).
 - 권한은 원래 권한 하나당 모듈 하나(11개)에 빌드 Guard 까지 두는 구조였는데, SDK 하나와 연결 모듈 하나로 줄이면서 모듈 12개와 Guard 1종을 지웠습니다.
-- 쓰는 앱이 없어진 모듈(이미지 압축 등)은 옮기지 않고 삭제합니다.
+- SDK 로 옮긴 뒤 쓰는 곳이 없어진 저장소 모듈(이미지 압축, 소셜 로그인 사본)은 남기지 않고 삭제합니다.
 
 ### 시간 보정 패턴 (`TimeProvider` + `TimeCorrection`)
 
 시각 의존 로직은 `System.currentTimeMillis()` 직접 호출 대신 `TimeProvider`를 주입받아 테스트에서 시각을 고정할 수 있게 합니다.
-`time-sync` 모듈을 의존에 추가하면 `TimeCorrection`이 `@IntoSet`으로 등록돼 서버 기준 보정 시각으로 자동 승격됩니다.
+앱이 `TimeCorrection`을 `@IntoSet`으로 등록하면 보정 시각으로 자동 승격됩니다. 지금은 Lottomate가 시각 SDK(`net.plumt.time`) 어댑터를 등록합니다
+(옛 `time-sync` 모듈은 2026-12 SDK로 교체).
 Hilt는 다른 모듈의 바인딩을 대체할 수 없어 교체가 아니라 위임 구조를 씁니다. 보정이 실패하거나 null이면 기기 시간으로
 폴백하는 것이 계약의 일부입니다.
 
@@ -200,6 +272,24 @@ Convention Plugin이 "빌드는 성공하지만 런타임이나 출시 후에야
 심각도를 나눈 이유는, debug에서 막으면 개발자가 우회 플래그를 상시 켜게 되어 검증 자체가 무의미해지기 때문입니다.
 개발 중에는 경고, 출시 경로에서는 차단합니다. 검증 태스크는 variant별로 만들어 `assembleDebug`가 release 규칙에 막히지 않게 합니다.
 
+## 앱 표준과 가족 UI
+
+Guard가 모듈 모양을 막는다면, 앱 표준 검사기(`app_standard.py`)는 앱이 갖춰야 할 동작과 화면 규칙을 봅니다.
+모든 앱 필수 67항목과 프로필 조건부·저장소 단위 24항목이 있고, 판정은 문자열 존재가 아니라 배선·참조·값을 봅니다.
+앱 관문(`gate`)이 이 검사기 하나만 부르며, 예외는 사람만 기한을 붙여 등록합니다.
+
+| 묶음 | 대표 규칙 |
+|---|---|
+| 셸 | `StartupApplication` 상속, `ShellHostActivity`(또는 `DeepLinkHostActivity`) 상속, 오프라인 관문·프로세스 복원·딥링크 보류 배선, 공용 종료 확인 |
+| 테마·디자인 | 테마 진입은 `BrandTheme` 한 곳과 `AppThemeHost` 한 호출, 화면 코드에 하드코딩 색 금지, Paper 부품 우선, Material3 원시 부품 직접 호출 0 목표 |
+| 설정 | 공용 `SettingsScaffold`, 빌드에서 온 버전 표시, 문의 메일·라이선스·방침 행 |
+| 가족 UI | 공용 화면 전환(`rememberFamilyNavTransitions`), 켜짐·꺼짐 크기가 같은 스위치 썸, 취소 계열 문구 통일, 화면 안 앱 마크는 런처 아이콘과 같은 자원, 권한은 공용 매니저와 안내 게이트, 위험 설정 행의 위치·톤 |
+| 중복 | 앱 사이 복제 파일 0. 여러 앱에 복제된 구현은 공용 모듈로 올림 |
+
+- 가족 UI는 여러 앱이 한 제품군처럼 보이게 하는 규칙입니다. 전환 시간·곡선 값은 디자인시스템의 `FamilyMotion` 한 곳에서 옵니다.
+- Paper 부품(디자인시스템의 `design.paper.*`)은 인자를 기본값과 함께 추가만 하고 지우거나 이름을 바꾸지 않아, 기본값으로 쓰는 다른 앱의 모양이 바뀌지 않습니다.
+- 디자인 품질(여백·위계·취향)은 스크립트가 보지 못하므로 스크린샷 검수로 나눕니다.
+
 ## ProGuard/R8 규칙 배치
 
 - SDK 규칙은 그 SDK를 쓰는 모듈의 `consumer-rules.pro`에 둡니다. 앱 파일에 두면 새 앱이 모듈을 붙일 때마다 복사해야 하고,
@@ -213,8 +303,8 @@ Convention Plugin이 "빌드는 성공하지만 런타임이나 출시 후에야
 런타임 API 키를 BuildConfig에 넣으면 APK에 평문으로 남기 때문에, 앱이 런타임에 읽는 값은 네이티브(C) 레이어로 숨깁니다.
 
 ```
-앱별 설정 파일 (저장소 밖, 키의 유일한 출처)
-  → 빌드 시 생성기가 암호화된 C 소스, CMakeLists, Kotlin 래퍼, ProGuard 규칙 생성
+앱별 설정 파일 (키의 유일한 출처, 내용은 공개하지 않음)
+  → 빌드 시 생성기가 암호화된 C 소스, CMakeLists, Kotlin 래퍼, ProGuard 규칙 생성 (variant별)
   → CMake가 .so로 컴파일
   → Kotlin 래퍼가 JNI로 런타임에 복호화
 ```

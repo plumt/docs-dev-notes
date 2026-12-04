@@ -17,10 +17,11 @@
 
 ## Features
 
-- **친구와 채팅**: 서버가 발급한 친구 ID 로 친구 추가·공유, 1:1 대화와 그룹 채팅, 메시지 페이징·날짜 구분선·읽음 표시, 푸시 알림(내용 표시 여부 선택)
+- **친구와 채팅**: 서버가 발급한 친구 ID 로 친구 추가·공유, 1:1 대화와 그룹 채팅(본인 포함 10명 상한), 메시지 페이징·날짜 구분선·읽음 표시, 푸시 알림(내용 표시 여부 선택)
 - **게시판**: 글 목록·상세·작성·수정·삭제, 댓글
 - **안전 장치**: 가입 시 약관 동의와 운영정책 링크, 사용자·글·댓글 신고, 사용자 차단(차단한 사람의 메시지·글은 숨김)
-- **설정**: 프로필 사진·닉네임·상태 메시지, 알림, 차단 목록, 공지사항, 약관·처리방침, 오픈소스 라이선스, 광고 제거, 로그아웃·회원 탈퇴
+- **설정**: 프로필 사진·닉네임·상태 메시지, 친구 ID 복사, 알림, 차단 목록, 공지사항, 약관·처리방침, 오픈소스 라이선스, 광고 제거, 광고 개인정보 옵션, 로그아웃·회원 탈퇴
+- **회원 탈퇴**: 공용 탈퇴 모듈의 확인·진행·재인증 대화상자를 쓴다. 서버가 최근 로그인을 요구하면 소셜 계정은 그 자리에서 다시 로그인해 탈퇴를 잇고, 이메일 계정은 로그아웃 뒤 다시 로그인하도록 안내한다. 확인 대화상자에 앱 밖 계정 삭제 요청 페이지 링크를 둔다(주소가 비면 그리지 않는다)
 - **단일 활성 기기**: 한 계정은 한 기기에서만 활성이다. 다른 기기에서 로그인하면 이전 기기는 로그아웃되고, 재설치하면 이전 대화는 복호화할 수 없다
 
 ## 구조
@@ -40,9 +41,9 @@
 
 ### 쓰는 공용 모듈·SDK
 
-- `core:common`: `crypto-e2ee`(Tink 기반 봉투·키 금고), `delta-sync`(커서 증분 조회), `outbox`(멱등 전송 대기열), `write-coalescer`(읽음 표시 합치기), `transaction`(트랜잭션 포트), `backoff`(재연결·재시도 간격), `ttl-cache`(부재 기억 캐시), `paging`, `connectivity`, `database`, `permission`(권한 SDK 연결), `demo-seed`, `designsystem`(Paper), `app-shell`, `navigation-base`, `admob`, `billing`
+- `core:common`: `crypto-e2ee`(Tink 기반 봉투·키 금고), `delta-sync`(커서 증분 조회), `outbox`(멱등 전송 대기열), `write-coalescer`(읽음 표시 합치기), `transaction`(트랜잭션 포트), `backoff`(재연결·재시도 간격), `ttl-cache`(부재 기억 캐시), `account-deletion-core`(탈퇴 순서 조정자·포트), `social-account`(소셜 연결 해제·재인증), `paging`, `connectivity`, `clipboard`, `database`, `permission`(권한 SDK 연결), `demo-seed`, `designsystem`(Paper, 소셜 로그인 버튼 포함), `app-shell`, `deeplink`, `navigation-base`, `ui`, `admob`, `billing`
 - `core:firebase`: `core`, `auth`, `firestore`, `functions`, `messaging`, `database`(읽음 위치), `storage`(프로필 사진만), `app-check`, `crashlytics`
-- `feature`: `app-update`, `settings-ui`, `image-picker`, `legal`, `webview`, `oss-licenses`, `share`, `notice`, `remove-ads`, `permission-notice`
+- `feature`: `app-update`(`splash-base` 포함), `account-deletion`(탈퇴 대화상자), `settings-ui`, `image-picker`, `legal`, `webview`, `oss-licenses`, `share`, `notice`, `remove-ads`, `permission-notice`
 - 공개 SDK: 소셜 로그인 [sdk-kotlin-social-login](https://github.com/plumt/sdk-kotlin-social-login)(`net.plumt.sociallogin`, 이전 완료), 알림 권한 요청 `net.plumt.permission`, 프로필 사진 압축 `net.plumt.image`
 
 ## 데이터와 보안
@@ -51,7 +52,7 @@
 - 서버 코드는 별도 저장소에서 관리한다. 호출 계약은 서버 쪽이 정본이고 앱 저장소에 사본을 두어 테스트가 대조한다
 - 로컬: Room + SQLCipher. 백업·기기 이전 규칙은 DB 와 설정을 통째로 제외한다
 - 메시지는 멱등 ID 로 발신 큐에 쌓고, 커서 기반 증분 동기화로 받는다
-- 키·클라이언트 ID 는 저장소 밖 설정 파일로만 관리하고 빌드 때 NDK 네이티브 라이브러리로 넣는다. `BuildConfig` 평문은 APK 에서 그대로 추출되기 때문이다
+- 키·클라이언트 ID 는 앱별 설정 파일(내용 비공개)로만 관리하고 빌드 때 NDK 네이티브 라이브러리로 넣는다. `BuildConfig` 평문은 APK 에서 그대로 추출되기 때문이다
 
 ## Build Configuration
 
@@ -61,7 +62,7 @@
 ./gradlew :apps:airtalk:installDevDebug
 ```
 
-운영 릴리스는 필수 설정 값(약관·처리방침 주소, 소셜 로그인 키 등)이 비었으면 빌드 전에 멈춘다.
+운영 릴리스는 필수 설정 값(약관·처리방침·운영정책 주소, 소셜 로그인 키 등)이 비었으면 빌드 전에 멈춘다.
 
 ## Notes
 

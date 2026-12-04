@@ -7,10 +7,12 @@
 ## Basic Information
 
 - **App Name**: 던잇 (DONE!T, 이전 이름 디딩). 코드·모듈 이름은 `diding` 을 유지한다
+- **Package ID**: `com.plumt.diding` (dev 플레이버는 `.dev` 접미사)
 - **Version**: 1.0.0 (1)
 - **Min SDK / Target SDK**: 29 / 36
 - **Status**: 미출시 (개발 중)
 - **Gradle 경로**: `:apps:diding`
+- **모듈 수**: 10개 (앱 조립 1 + core 4 + feature 5)
 - **플레이버**: `dev` · `prod` (규약 플러그인 allowlist 가 생성)
 
 ## Description
@@ -24,6 +26,7 @@
 - **캘린더**: 월별 달력에 날짜마다 할 일 수행률을 색으로 표시
 - **설정**: 알림 마스터 스위치, 정확 알람 권한 안내, 앱 버전, 공지사항, 광고 제거, 문의, 처리방침·약관, 오픈소스 라이선스
 - **알람**: 정확 알람 예약, 발화 후 다음 알람 재예약, 재부팅·앱 교체 뒤 자동 복구
+- **접근권한 안내**: 처음 설치했을 때(또는 안내 목록에 새 권한이 생겼을 때) 스플래시 다음에 알림·정확 알람 권한을 쓰는 이유를 한 번 보인다. 둘 다 선택 권한이다
 - **딥링크**: 탭 네 개로 바로 이동
 
 ## 외부 서비스
@@ -64,9 +67,9 @@ Hilt, Jetpack Compose + Material 3, Navigation Compose, Room, Kotlin Coroutines/
 ## Testing
 
 ```bash
-./gradlew :apps:diding:test                  # 앱 모듈(딥링크 매핑·바텀바 규칙·광고 스크린샷)
-./gradlew :apps:diding:core:domain:test      # 반복 판정·달성률
-./gradlew :apps:diding:core:alarm:test       # 다음 발화 시각 계산
+./gradlew :apps:diding:testDebugUnitTest     # 앱 모듈(딥링크 매핑·바텀바 규칙·광고 스크린샷)
+./gradlew :apps:diding:core:domain:testDebugUnitTest # 반복 판정·달성률
+./gradlew :apps:diding:core:alarm:testDebugUnitTest # 다음 발화 시각 계산
 ```
 
 도메인·저장소·알람·화면 모듈마다 단위 테스트가 있고, 화면은 Roborazzi 스크린샷 테스트로 광고 있음/없음을 함께 본다. 반복 판정을 공용 모듈로 바꿀 때는 원래 구현과 같은 답을 내는지 패리티 테스트로 확인했다. E2E 스모크 시나리오는 testTag 를 셀렉터로 쓴다.
@@ -75,5 +78,6 @@ Hilt, Jetpack Compose + Material 3, Navigation Compose, Room, Kotlin Coroutines/
 
 - 테마는 공용 Paper 디자인 시스템 위의 밝은 종이 톤 고정(accent 그린)이며 시스템 다크 설정을 읽지 않는다
 - 스키마 v1 은 아직 파괴적 마이그레이션 허용 상태라, 스키마를 올리기 전에 `Migration` 을 먼저 써야 한다(안 그러면 할 일·완료 이력이 지워진다)
+- Android 12 이상 시스템 스플래시는 아이콘 없이 바탕색만 보이고, 창 바탕도 앱 바탕과 같은 색으로 맞췄다. 앱 스플래시가 같은 바탕 위에 그림을 그린다(2026-12)
 - 앱 이름은 플레이버 소스셋 리소스에만 두어 한쪽 정의가 빠지면 빌드가 실패하게 한다
 - 자세한 한계와 함정은 [architecture.md](architecture.md) 의 마지막 절 참고

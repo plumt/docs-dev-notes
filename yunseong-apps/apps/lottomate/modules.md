@@ -14,13 +14,13 @@
 | `core:my-numbers` | 저장 번호·즐겨찾기 도메인/저장소/집계 | 여러 건 변경은 공용 `transaction` 포트로 감싸고, 구매 연속 계산은 공용 `period-stats` 를 쓴다. |
 | `core:statistics` | 당첨번호와 내 구매 게임 집계 | 저장소 계약은 domain, 구현은 data. 월별 추이의 달 판정은 `period-stats`, 현재 시각은 `TimeProvider`. |
 | `core:receipt-import` | 번호 불러오기의 판별·파싱·회차 검증·저장 유스케이스 | QR 을 먼저 시도하고 아니면 구매내역 글자 인식으로 넘어간다. QR SDK 와 ML Kit 타입은 data 패키지 안에만 두고 domain 은 포트만 안다. 화면은 `feature:my-numbers` 에 있다. |
-| `core:demo-seed` | 스토어 스크린샷 촬영용 데이터 시드 | debug 소스셋에만 코드가 있고 앱은 `debugImplementation` 으로만 의존해 운영 빌드에 들어가지 않는다. 당첨번호는 실제 값만 쓴다. |
+| `core:demo-seed` | 스토어 스크린샷 촬영·E2E 용 데이터 시드("몇 주 쓴 사용자" 데이터와 알림함 항목) | debug 소스셋에만 코드가 있고 앱은 `debugImplementation` 으로만 의존해 운영 빌드에 들어가지 않는다. 당첨번호는 실제 값만 쓴다. 알림함 시드는 음수 id 범위만 써서 실제 알림을 건드리지 않는다. |
 
 ## feature 모듈 (화면)
 
 | 모듈 | 책임 |
 |---|---|
-| `feature:splash` | 공용 `SplashScaffold` 로 버전 관문을 지난 뒤 당첨번호를 동기화하고 홈으로 이동. 확인에 실패하면 진행을 막는다. |
+| `feature:splash` | 공용 `SplashScaffold` 로 버전 관문을 지난 뒤 당첨번호를 동기화하고 홈으로 이동. 확인에 실패하면 진행을 막는다(오프라인 새 실행은 캐시가 있어도 막는다). 홈으로 갈 때 "글자가 공으로" 전환을 쓴다. |
 | `feature:home` | 최신 당첨 결과, 카운트다운, 내 당첨 띠, 번호 불러오기·직접 저장 진입, 회차 조회와 번호 이력. 입력·불러오기 시트는 `feature:my-numbers` 것을 재사용한다. |
 | `feature:my-numbers-overview` | 내 번호 탭. 이번주 구매 / 달력 / 즐겨찾기 3세그먼트와 네이티브 광고. |
 | `feature:my-numbers` | 번호 입력 시트, 수동 입력, 번호 불러오기 흐름(카메라·사진 -> 미리보기). 카메라 QR 은 `net.plumt.qr`, 권한은 `net.plumt.permission` 을 쓴다. |
@@ -39,7 +39,14 @@
 - `shared:feature:chart`: Vico 기반 차트
 - `shared:feature:notification-inbox` / `notification-settings`: 알림함, 알림 구독 토글
 - `shared:feature:app-update`, `image-picker`, `oss-licenses`, `webview`, `settings-ui`
-- `shared:core:firebase:*`, `shared:core:common:admob`(공개 광고 SDK 어댑터), `shared:core:common:time-sync`, `shared:core:common:billing`
+- `shared:core:firebase:*`, `shared:core:common:admob`(공개 광고 SDK 어댑터), `shared:core:common:billing`
+- `shared:core:common:ui-base`, `shared:feature:app-update:splash-base`: 스플래시 → 홈 전환 창구와 전환 층
+
+## 공개 SDK 사용 지점
+
+- `net.plumt.qr`: `feature:my-numbers`(카메라 QR), `core:receipt-import`(사진 QR, data 패키지 안에서만)
+- `net.plumt.permission`: `feature:my-numbers`(카메라), `feature:more`(알림)
+- `net.plumt.time`: 앱 모듈의 `di/` 어댑터가 서버 시각 보정을 `TimeProvider` 에 연결한다(옛 공용 `time-sync` 모듈 대체)
 
 ## 의존 방향 규칙
 
