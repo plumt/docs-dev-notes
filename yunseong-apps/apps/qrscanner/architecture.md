@@ -44,7 +44,7 @@ flowchart LR
 ## 화면 조립
 
 - 하단 탭이 없다. 홈이 시작 화면이고 기록·설정은 홈 머리 원형 버튼, 만들기는 홈 타일에서 연다. 셸 탭은 홈 하나뿐이라 나머지 화면은 홈 위에 쌓이고, 딥링크도 같은 규칙으로 이동한다
-- `MainActivity` 는 공용 앱 셸에 앱 명세 하나를 넘긴다. 셸이 테마·관문 복원·딥링크·정책 변경 팝업을 파생하고 앱은 NavGraph 만 그린다. 큐링이 이 셸의 첫 채택 앱이다(2026-11)
+- `MainActivity` 는 공용 앱 셸에 앱 명세 하나를 넘긴다. 셸이 테마·관문 복원·딥링크·정책 변경 팝업을 파생하고 앱은 NavGraph 만 그린다. 딥링크 파싱·검증은 공개 딥링크 SDK [sdk-kotlin-deeplink](https://github.com/plumt/sdk-kotlin-deeplink) 가 한다. 큐링이 이 셸의 첫 채택 앱이다(2026-11)
 - `QRScannerApplication` 은 공용 `StartupApplication` 을 상속할 뿐 본문이 없다. 로거 연결·Crashlytics 수집·권한 관리자 생성은 각 모듈이 시작 작업으로 기여한다
 - 스캔 화면은 별도 창(Dialog)이 아니라 셸 겹층이다. 「QR 스캔」을 누르면 권한을 확인한 뒤 바로 전체 화면으로 올라오고, 겹층이 열린 뒤 카메라를 켠다. 스캔 위의 결과도 같은 겹층 안의 패널이라 결과가 떠 있는 동안 카메라를 어둡게 덮고 고른 QR 테두리만 남긴다
 - 스플래시가 홈의 최근 기록을 미리 읽어 두고 넘어가, 홈이 빈 상태를 먼저 그렸다 바뀌지 않는다. 스플래시 → 홈 전환 연출은 새 홈에 이어 받을 판이 없어 지금은 끄고 바로 넘어간다
@@ -146,10 +146,10 @@ QR 모듈을 옮기면서 DB 파일·테이블·스키마 버전을 그대로 �
 
 | 분류 | 모듈 |
 |---|---|
-| 공개 SDK | QR SDK `net.plumt.qr` (스캔·생성·판별), 권한 SDK `net.plumt.permission` |
+| 공개 SDK | QR SDK `net.plumt.qr` (스캔·생성·판별), 권한 SDK `net.plumt.permission`, 딥링크 SDK `net.plumt.deeplink` (`navigation-base` 가 노출) |
 | 앱 셸·화면 | `app-shell`, `ui-base`, `designsystem`(Paper), `fundamental:common` |
-| 공용 화면 | `app-update`, `notice`, `permission-notice`, `remove-ads`, `settings-ui`, `oss-licenses`, `webview`, `legal` |
-| 이미지 | `image-picker`, `image-saver`, `share` |
+| 공용 화면 | `app-update` (`splash-base` 포함), `notice`, `permission-notice`, `remove-ads`, `oss-licenses`, `webview`, `legal`, `common:settings-ui` |
+| 이미지 | `common:image-picker`, `image-saver`, `share` |
 | 데이터·권한 | `common:database`, `common:permission` |
 | 광고·결제 | `common:admob`, `common:billing` |
 | Firebase | `firebase:crashlytics`, `firebase:app-check` |

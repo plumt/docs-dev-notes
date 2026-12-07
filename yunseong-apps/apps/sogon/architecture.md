@@ -24,8 +24,8 @@ flowchart LR
         cweather["core:weather<br/>대략 위치 + 단기예보"]
     end
     seed["core:demo-seed<br/>시험·촬영용 데이터 (debug 전용)"]
-    shared["shared:*<br/>앱 셸 · Paper 디자인 시스템 · 잠금<br/>알림함 · 동기화 엔진 · Firebase"]
-    sdk["공개 SDK<br/>소셜 로그인 · 광고 · 권한 · 이미지 압축"]
+    shared["shared:*<br/>앱 셸 · Paper 디자인 시스템<br/>알림함 · 동기화 엔진 · Firebase"]
+    sdk["공개 SDK<br/>소셜 로그인 · 앱 잠금 · 딥링크<br/>광고 · 권한 · 이미지 압축"]
 
     app --> features
     app -. debugImplementation .-> seed
@@ -61,11 +61,11 @@ flowchart LR
 
 - 분기 규칙은 splash 모듈 한 곳에 있고, 목적지 route 는 앱이 받아 정한다. 스플래시는 다른 화면의 route 를 모른다.
 - 세 시작 route 는 한 집합(`launchFlowRoutes`)으로 관리한다. 이 집합이 하단 여백 0, 딥링크 보류, 복귀 잠금 제외의 단일 출처다.
-- 잠금 상태는 Application 이 콜드 스타트마다 되돌린다.
+- 앱 잠금은 공개 잠금 SDK [sdk-kotlin-lock](https://github.com/plumt/sdk-kotlin-lock) 를 쓴다. SDK 는 해제 여부를 메모리에만 두므로 콜드 스타트는 늘 잠긴 채로 시작하고, Application 이 잠금 상태를 읽고 30초 복귀 잠금을 건다.
 - 스플래시 그림은 갈 곳에 따라 고른다. 잠금·시작으로 가면 기본 씨앗만 보여 잠금 뒤 새싹 상태를 드러내지 않는다.
 
 > [!WARNING]
-> 시작 route 집합을 한쪽만 고치면 잠금 화면에서 딥링크가 오늘로 새거나 시작 화면에 빈 띠가 생긴다. Application 의 잠금 상태 되돌리기가 빠지면 이전 실행에서 풀린 상태가 남아 잠금 화면이 뜨지 않는다.
+> 시작 route 집합을 한쪽만 고치면 잠금 화면에서 딥링크가 오늘로 새거나 시작 화면에 빈 띠가 생긴다. Application 의 잠금 초기화·자동 잠금 설치가 빠지면 복귀 잠금이 걸리지 않는다.
 
 ## 앱 셸
 
@@ -73,12 +73,12 @@ flowchart LR
 
 - **테마**: 설정의 보기 값(시스템·밝게·어둡게, 글씨 단계, 내용 가리기)을 셸 테마 래퍼가 받아 적용한다. 밝은·어두운 팔레트는 `BrandTheme.kt` 한 곳에 있고 화면 코드에 색 리터럴을 두지 않는다. 글씨 배율은 대화상자·시트 창에도 내려 준다.
 - **광고**: 하단 배너는 오늘 화면에만 있다(오늘이 바텀바를 열고 하위 화면이 닫는다). 종료 팝업은 공용 `HomeExitGuard` 가 오늘에서 앱을 떠날 때만 띄운다. 쓰기·잠금·스플래시·시작에는 광고가 없다.
-- **복귀 잠금**: 백그라운드에 30초 이상 있다 돌아오면 지금 화면 위에 해제 화면을 덮는다. 풀면 떠나기 전 화면이 그대로고, 덮인 동안 배너는 갱신만 멈춘다.
+- **복귀 잠금**: 백그라운드에 30초 이상 있다 돌아오면 지금 화면 위에 해제 화면(잠금 SDK 의 `LockGate`)을 덮는다. 풀면 떠나기 전 화면이 그대로고, 덮인 동안 배너는 갱신만 멈춘다.
 - **오버레이**: 성장 연출·시작 흐름 중에는 공지 팝업을 막고, 첫 실행 권한 안내(알림·위치)는 시작 화면에도 띄운다.
 
 ## 딥링크
 
-host -> route 매핑 하나가 기준이다. 파싱·화이트리스트·신뢰 수준 검증은 공용 deeplink 디스패처가 하고, 앱 라우터는 검증이 끝난 host 를 옮기기만 한다.
+host -> route 매핑 하나가 기준이다. 파싱·화이트리스트·신뢰 수준 검증은 공개 딥링크 SDK [sdk-kotlin-deeplink](https://github.com/plumt/sdk-kotlin-deeplink) 가 하고, 앱 라우터는 검증이 끝난 host 를 옮기기만 한다.
 
 - 시작 route(splash·start·lock)는 host 에 넣지 않는다. 외부에서 시작·잠금을 건너뛰는 경로를 만들지 않기 위해서다
 - 시작 흐름 route 에 있는 동안 들어온 링크(알림 탭 포함)는 큐에 두고 관문을 지난 뒤 소비한다
@@ -98,7 +98,7 @@ flowchart LR
 ```
 
 - 기록 쓰기와 물 주기는 한 호출이다. 비·옮겨 심기·꾸미기는 새싹 저장소 한 곳이 쓴다. 물 사건은 기록과 따로 남아 기록을 고치거나 지워도 물·점수·연속 일수는 그대로다.
-- 보이는 점수는 저장하지 않고 오늘 날짜로 계산한다. 지난 달 단계는 저장 점수가 아니라 사건 전체를 되짚어 구한다(이달의 나).
+- 점수는 쉬어도 줄지 않는다. 쉬는 날은 저장하지 않고 마지막 물 날로 매번 세며, 시든 새싹을 되살리는 진행(남은 물 수)만 새싹 상태에 저장해 앱을 다시 켜도 잇는다. 지난 달 단계는 저장 점수가 아니라 사건 전체를 되짚어 구한다(이달의 나).
 - 사진은 원본을 복사하지 않는다. 원본 경로와 10KB 이하 WebP 썸네일만 저장한다.
 - 스키마는 첫 출시 버전 1 로 접었다. 파괴적 폴백은 dev 빌드에만 켜고, 운영은 버전을 올리면 Migration 이 필수다.
 
@@ -126,6 +126,7 @@ sequenceDiagram
 - 병합은 마지막 수정 시각이 이긴다. 다만 새싹 한 줄은 처음 맞출 때만 더 자란 쪽(점수 -> 준 물 -> 먼저 심은 쪽)을 남긴다. 새 기기에서 비로그인으로 쓰다 로그인해도 오래 키운 새싹이 지워지지 않게 하려는 규칙이다.
 - 사진 썸네일은 내용 해시를 id 로 써서 같은 사진을 한 번만 올린다. 원본 경로는 기기 안에만 있다.
 - 한 번에 한 기기만 활성이다(`device-session`). 다른 기기가 쓰는 중이면 '이 기기로 옮길까요' 를 묻는다. 오프라인에서는 막지 않는다.
+- 합치기 질문이 남은 채 새 기기로 로그인하면 세션을 열지 않고 다른 기기만 조회한다. 다른 기기가 쓰는 중이면 합치기보다 '이 기기에서 계속' 확인을 먼저 묻고, 취소하면 합치기·업로드 없이 로그아웃한다.
 - 다른 계정 기록이 남은 기기에서는 사용자가 합치기·지우기를 고를 때까지 동기화하지 않는다. 다른 계정에 기록이 올라가는 사고를 막기 위해서다.
 - 탈퇴는 서버 삭제가 끝난 뒤에만 기기 쪽 키·장부·계정 표시를 지운다. 기기 기록은 남는다.
 
@@ -152,7 +153,7 @@ sequenceDiagram
 - **매니페스트 자리표시자**: 매니페스트에 들어가야 하는 값(광고 앱 ID, 카카오 로그인 리다이렉트 스킴)만 빌드 때 플레이버별로 넣는다
 - **API 키**: 공공데이터 키는 앱에 두지 않는다. 서버 프록시가 App Check 로 호출자를 확인한 뒤 키를 붙인다
 - **빌드 전 검증**: release 의 필수 설정 키 누락(약관·처리방침 주소 포함), 운영 광고 ID 자리의 테스트 ID, 딥링크 스킴 불일치를 막는다
-- **창 보호**: 앱 잠금이 켜져 있거나 내용 가리기를 켜면 창을 FLAG_SECURE 로 둔다
+- **창 보호**: 앱 잠금이 켜져 있거나 내용 가리기(기본 켜짐)를 켜면 창을 FLAG_SECURE 로 둔다
 - **권한 최소화**: 정확한 위치·정확 알람은 매니페스트에서 제거하고, 위경도는 기기 안에서 예보 격자 번호로 바꾼 뒤 저장·로그하지 않는다
 - **릴리스**: R8 을 켠다
 - **Firebase**: 이 앱 전용 프로젝트를 쓰며 다른 앱 설정과 섞지 않는다. 서버 함수·보안 규칙·계약 기준은 별도 저장소에서 관리하고, 앱은 계약 사본으로 호출 모양을 대조한다
@@ -199,8 +200,8 @@ sequenceDiagram
 
 | 분류 | 모듈 |
 |---|---|
-| 공개 SDK | 소셜 로그인 [sdk-kotlin-social-login](https://github.com/plumt/sdk-kotlin-social-login) (`net.plumt.sociallogin`), 사진 썸네일 압축 `net.plumt.image`, 광고 `net.plumt.ads` (공용 admob 어댑터 경유), 권한 `net.plumt.permission` |
-| 셸·화면 기반 | `common:app-shell`, `deeplink`, `navigation-base`, `designsystem`, `ui`, `theme-mode` |
+| 공개 SDK | 소셜 로그인 [sdk-kotlin-social-login](https://github.com/plumt/sdk-kotlin-social-login) (`net.plumt.sociallogin`), 앱 잠금 `net.plumt.lock` (`lock` 상태·시도 제한·생체, `lock-compose` 해제 화면·PIN 패드·패턴), 딥링크 `net.plumt.deeplink`, 사진 썸네일 압축 `net.plumt.image`, 광고 `net.plumt.ads` (공용 admob 어댑터 경유), 권한 `net.plumt.permission` |
+| 셸·화면 기반 | `common:app-shell`, `navigation-base`, `designsystem`, `ui`, `theme-mode`, `fundamental:common` |
 | 저장소 | `common:database` (Keystore 키로 여는 암호화 Room 팩토리) |
 | 계정·동기화 | `common:cloud-sync`, `device-session`, `account-deletion-core`, `social-account` |
 | 계정·동기화 Firebase 구현 | `firebase:auth`, `functions`, `firestore`, `database`, `cloud-sync-firebase`, `device-session-firebase`, `sync-heads-firebase` (사진 썸네일용 `storage` 는 `cloud-sync-firebase` 가 끌어온다) |
@@ -208,7 +209,7 @@ sequenceDiagram
 | 외부 데이터·기기 | `common:weather-kma`, `location-provider`, `permission`, `image-thumbnail`, `admob` |
 | 알림·알람 | `fundamental:local-notification`, `alarm` (부팅 뒤 알람 재예약) |
 | Firebase 공통 | `firebase:core`, `crashlytics`, `app-check`, `remote-config`, `messaging` |
-| 공용 화면 | `feature:lock:*`, `notification-inbox:*`, `app-update` (+ `splash-base`), `notice`, `permission-notice`, `remove-ads`, `image-picker`, `image-saver`, `chart`, `settings-ui`, `legal`, `webview`, `oss-licenses`, `account-deletion` |
+| 공용 화면 | `feature:notification-inbox:*`, `app-update` (+ `splash-base`), `notice`, `permission-notice`, `remove-ads`, `legal`, `webview`, `oss-licenses`, `account-deletion`, `common:image-picker`, `image-saver`, `chart`, `settings-ui` |
 
 </details>
 
@@ -218,6 +219,9 @@ sequenceDiagram
 
 | 시기 | 결정 | 이유 |
 |---|---|---|
+| 2026-12 | 새싹 시듦 규칙 변경: 쉬어도 점수·단계는 줄지 않고, 쉰 날에 따라 물 1·2·3번을 줘야 되살아난다(3~6일 목마름, 7~13일 시듦, 14일 이상 많이 시듦). 성장 인정은 되살아나는 물에서 받는다 | 2026-12-06 사용자 결정. 하루 -1 씩 깎이던 점수를 걷고 시들면 성장이 멈출 뿐으로 바꿨다 |
+| 2026-12 | 최근 앱 화면 내용 가리기의 기본값을 켜짐으로 | 일기 앱이라 처음부터 가리는 편이 안전하다 |
+| 2026-12 | 앱 잠금을 공용 잠금 모듈 3개에서 공개 SDK `net.plumt.lock` 으로 이전 | 해제 화면·복귀 잠금을 SDK 관문 하나로 바꾸고 공용 모듈을 지웠다 |
 | 2026-12 | 알림 허용을 공용 권한 안내의 확인 한 번으로 잇고 시작 화면의 별도 알림 안내 창을 없앴다 | 확인을 두 번 눌러야 시스템 창이 떠 번거로웠다. 다른 앱도 공용 안내 뒤 바로 묻는다 |
 | 2026-12 | 잠금을 켜면 내용 가리기 설정과 무관하게 최근 앱 화면을 가린다 | 잠금을 켜도 최근 앱 화면에 일기가 비쳤다 |
 | 2026-12 | 광고 자리를 오늘 하단 배너·종료 팝업까지 넓히고 쓰기·잠금·시작에는 두지 않는다. 광고 등급을 전체이용가로 고정 | 기획과 구현이 달랐다. 등급을 정하지 않으면 앱 등급보다 높은 광고가 나갈 수 있다 |

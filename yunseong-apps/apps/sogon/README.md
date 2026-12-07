@@ -77,7 +77,7 @@
 
 | 문제 | 해결 | 결과 |
 |---|---|---|
-| 앱 잠금을 켜도 최근 앱 화면에 일기가 비쳤다 | 잠금이 켜져 있거나 내용 가리기를 켜면 창을 FLAG_SECURE 로 둔다. 백그라운드 30초 뒤 돌아오면 해제 화면을 덮고, 검색어는 프로세스 복원 상태에 싣지 않으며, 타임캡슐 내용은 알림 문구에 넣지 않는다 | 최근 앱 화면·복원 상태·알림 문구에 일기 내용이 드러나지 않는다. 위치는 대략 위치만 쓰고, 위경도는 기기 안에서 예보 격자 번호로 바꾼 뒤 저장·로그하지 않는다 |
+| 앱 잠금을 켜도 최근 앱 화면에 일기가 비쳤다 | 잠금이 켜져 있거나 내용 가리기(기본 켜짐)를 켜면 창을 FLAG_SECURE 로 둔다. 백그라운드 30초 뒤 돌아오면 해제 화면을 덮고, 검색어는 프로세스 복원 상태에 싣지 않으며, 타임캡슐 내용은 알림 문구에 넣지 않는다 | 최근 앱 화면·복원 상태·알림 문구에 일기 내용이 드러나지 않는다. 위치는 대략 위치만 쓰고, 위경도는 기기 안에서 예보 격자 번호로 바꾼 뒤 저장·로그하지 않는다 |
 
 ## 구조
 
@@ -95,8 +95,8 @@ flowchart TD
         cdata["database<br/>암호화 Room"]
         cetc["cloud-account · daily-push<br/>weather · demo-seed"]
     end
-    shared["shared 모듈<br/>앱 셸 · Paper 디자인 시스템 · 잠금<br/>동기화 엔진 · 알림함 · Firebase"]
-    sdk["공개 SDK<br/>소셜 로그인 · 광고 · 권한 · 이미지 압축"]
+    shared["shared 모듈<br/>앱 셸 · Paper 디자인 시스템<br/>동기화 엔진 · 알림함 · Firebase"]
+    sdk["공개 SDK<br/>소셜 로그인 · 앱 잠금 · 딥링크<br/>광고 · 권한 · 이미지 압축"]
 
     app --> featuregrp
     featuregrp --> coregrp
@@ -117,6 +117,7 @@ flowchart TD
 | UI | Jetpack Compose, Material 3, 공용 Paper 디자인 시스템(크림 바탕, 그림자 없음) + 세이지 강조색, 시스템·밝게·어둡게 테마 |
 | 구조 | 멀티모듈, Hilt, Navigation Compose, Kotlin Coroutines / Flow, WorkManager(Hilt Worker) |
 | 데이터 | 암호화 Room(Keystore 로 관리하는 키), 공개 SDK `net.plumt.image` (사진 썸네일 압축) |
+| 앱 잠금·딥링크 | 공개 SDK [sdk-kotlin-lock](https://github.com/plumt/sdk-kotlin-lock) (PIN·패턴·생체, 해제 화면·복귀 잠금), [sdk-kotlin-deeplink](https://github.com/plumt/sdk-kotlin-deeplink) (딥링크 검증) |
 | 온디바이스 AI | ML Kit GenAI Proofreading (문장 다듬기) |
 | 계정·동기화 | 공개 SDK [sdk-kotlin-social-login](https://github.com/plumt/sdk-kotlin-social-login) (Google·카카오·네이버), Firebase Auth · Firestore · Storage · Realtime Database · Functions |
 | Firebase | Cloud Messaging, Crashlytics, App Check, Remote Config |

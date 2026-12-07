@@ -91,6 +91,7 @@ sequenceDiagram
 host -> route 매핑 하나가 기준이다. 화이트리스트는 이 맵의 키로 만들고 라우터는 이 맵 자체를 받는다. 두 곳을 따로 적던 시절 한쪽만 고쳐 조용히 어긋난 일이 있어 한 곳으로 합쳤다.
 
 - 경로 없는 host 형태만 통과하고 쿼리는 버린다. 탭은 누구나 열 수 있고, 알림함은 자기 앱에서 온 링크만 받는다
+- 파싱·화이트리스트·발신자 신뢰 판정은 공개 딥링크 SDK [sdk-kotlin-deeplink](https://github.com/plumt/sdk-kotlin-deeplink) 가 하고, 라우터는 검증이 끝난 host 를 옮기기만 한다
 - 콜드 스타트 링크는 내비게이션보다 먼저 도착하므로 큐(최근 1개)에 넣고 배선 이펙트가 소비한다
 
 ## 데이터 흐름
@@ -183,12 +184,12 @@ flowchart LR
 
 | 분류 | 모듈 |
 |---|---|
-| 공개 SDK | `net.plumt.astro:lunar` 0.1.0 (달 계산), `net.plumt.permission` (권한), `net.plumt.ads` (광고) |
+| 공개 SDK | `net.plumt.astro:lunar` 0.2.0 (달 계산), `net.plumt.permission` (권한), `net.plumt.ads` (광고), `net.plumt.deeplink` (딥링크 검증, `navigation-base` 가 노출) |
 | 앱 셸·화면 | `common:app-shell`, `common:ui-base`, `feature:app-update:splash-base` |
 | 광고·결제 | `common:admob`, `common:billing` |
 | 외부 데이터 | `common:astro-event`, `weather-kma`, `wikipedia`, `moon-viewing`, `location-provider`, `permission` |
 | Firebase | `firebase:messaging`, `crashlytics`, `app-check` |
-| 공용 화면 | `feature:app-update`, `notice`, `legal`, `webview`, `permission-notice`, `remove-ads`, `settings-ui`, `notification-settings`, `oss-licenses`, `notification-inbox:*` |
+| 공용 화면 | `feature:app-update`, `notice`, `legal`, `webview`, `permission-notice`, `remove-ads`, `notification-settings`, `oss-licenses`, `notification-inbox:*`, `common:settings-ui` |
 
 </details>
 
@@ -196,6 +197,7 @@ flowchart LR
 
 | 시기 | 결정 | 이유 |
 |---|---|---|
+| 2026-12 | 위상 ΔT 보정과 같은 달 두 번 드는 위상 처리를 앱에서 걷어내고 SDK 0.2.0 결과를 바로 씀 | SDK 가 같은 처리를 하게 됐다. 2025~2060 위상 1,781건을 서버와 대조해 종류·날짜 불일치 0, 분 불일치 2건 |
 | 2026-11 | 홈 자동 위치 권한 요청을 권한 안내·전환 뒤로 미룸 | OS 권한 창이 권한 안내와 전환 층 위에 먼저 떴다 |
 | 2026-11 | 화면 이동에 공통 전환과 하단 바 슬라이드 적용 | 같은 개발자의 다른 앱(로픽·큐링)과 움직임을 맞췄다 |
 | 2026-11 | 스플래시 → 홈 "달이 자리로" 전환 추가, 좌표는 실측값만 읽음 | 디자인 시안에서 확정한 "달이 자리로" 안을 구현했다. 상태바·글자 배율·화면 폭이 기기마다 달라 고정 좌표로는 끝 프레임이 홈과 어긋난다 |

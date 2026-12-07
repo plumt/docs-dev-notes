@@ -4,7 +4,7 @@
 
 **QR 코드 스캔·만들기·기록을 홈 한 화면에서 여는 QR 앱**
 
-![Version](https://img.shields.io/badge/version-1.0.6-7a5270)
+![Version](https://img.shields.io/badge/version-1.0.7-7a5270)
 ![Status](https://img.shields.io/badge/status-internal%20test-blue)
 ![Platform](https://img.shields.io/badge/platform-Android%2010%2B-3ddc84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7f52ff?logo=kotlin&logoColor=white)
@@ -30,7 +30,7 @@ QR 속 링크는 열기 전에 기기 규칙과 Google Web Risk 로 안전 여�
 | | |
 |---|---|
 | **패키지** | `com.plumt.qrscanner` |
-| **현재 버전** | 저장소 1.0.6 (versionCode 7) · 내부 테스트 배포 1.0.5 (2026-12-02) · [변경 이력](release-notes.md) |
+| **현재 버전** | 1.0.7 (versionCode 8) · Google Play 내부 테스트 배포 (2026-12-04) · [변경 이력](release-notes.md) |
 | **지원 기기** | Android 10 (API 29) 이상, target 36 |
 | **화면 구성** | 하단 탭 없음. 홈에서 스캔·만들기, 머리 버튼으로 기록·설정 |
 | **모듈** | 9개 (앱 조립 1 · feature 5 · core 3) |

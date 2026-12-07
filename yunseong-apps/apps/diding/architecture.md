@@ -62,7 +62,7 @@ flowchart LR
 host 와 route 를 잇는 맵 하나가 허용 목록과 라우터 매핑을 함께 낳는다. 둘을 따로 적으면 한쪽만 고쳤을 때 딥링크가 조용히 거부되거나 이동하지 않는다.
 
 - 탭 네 개로 가는 경로 없는 형태만 허용하고 쿼리는 버린다. 모두 공개 등급이며 자사 앱 연동과 App Links 는 쓰지 않는다.
-- 자기 패키지는 빌드 값으로 판정해 dev·prod 패키지 차이를 따라간다.
+- 파싱·허용 목록·발신자 신뢰 판정은 공개 딥링크 SDK [sdk-kotlin-deeplink](https://github.com/plumt/sdk-kotlin-deeplink) 가 한다. 자기 패키지는 SDK 가 실행 중인 패키지명으로 판정해 dev·prod 패키지 차이를 따라간다.
 - 콜드 스타트 링크와 실행 중 링크를 같은 큐에 넣고, 셸이 `NavController` 를 라우터에 붙인 뒤 소비한다. 라우터는 탭 바와 같은 규칙으로 이동한다.
 
 ## 데이터 모델과 저장
@@ -168,13 +168,13 @@ flowchart LR
 
 | 분류 | 모듈 |
 |---|---|
-| 공개 SDK | `net.plumt.permission` (알림·정확 알람 권한 요청) |
+| 공개 SDK | `net.plumt.permission` (알림·정확 알람 권한 요청), `net.plumt.deeplink` (딥링크 검증, `navigation-base` 가 노출) |
 | 앱 셸·화면 | `common:app-shell` (셸 호스트·딥링크 배선·바텀바), `common:ui`, `common:navigation-base` |
 | 기반 | `fundamental:common` (시각 공급·설정 저장소), `fundamental:alarm` (정확 알람 호환 계층), `fundamental:local-notification` (알림 발송) |
 | 도메인·저장 | `common:recurrence` (반복 규칙 판정, `core:domain` 이 사용), `common:database` (암호화 DB 팩토리), `common:permission` (권한 SDK 연결) |
 | 광고·결제 | `common:admob`, `common:billing` |
 | Firebase | `firebase:crashlytics`, `remote-config`, `app-check` |
-| 공용 화면 | `feature:app-update`, `notice`, `permission-notice`, `remove-ads`, `legal`, `webview`, `oss-licenses`, `settings-ui` |
+| 공용 화면 | `feature:app-update` (`splash-base` 포함), `notice`, `permission-notice`, `remove-ads`, `legal`, `webview`, `oss-licenses`, `common:settings-ui` |
 
 </details>
 

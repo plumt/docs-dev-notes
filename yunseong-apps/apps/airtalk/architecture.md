@@ -167,11 +167,11 @@ sequenceDiagram
 |---|---|
 | 암호화·동기화 | `common:crypto-e2ee` (Tink 기반 봉투·키 금고), `delta-sync` (커서 증분 조회), `outbox` (멱등 전송 대기열), `write-coalescer` (읽음 표시 합치기), `transaction`, `backoff`, `ttl-cache` (부재 기억 캐시), `database`, `paging`, `connectivity` |
 | 계정 | `common:account-deletion-core` (탈퇴 순서 조정자·포트), `social-account` (소셜 연결 해제·재인증), `feature:account-deletion` (탈퇴 대화상자) |
-| 앱 셸·화면 | `common:app-shell`, `deeplink`, `navigation-base`, `ui`, `designsystem`, `clipboard`, `permission`, `demo-seed` |
+| 앱 셸·화면 | `common:app-shell`, `navigation-base`, `ui`, `designsystem`, `clipboard`, `permission`, `demo-seed`, `fundamental:common` |
 | 광고·결제 | `common:admob`, `common:billing`, `feature:remove-ads` |
 | Firebase | `firebase:core`, `auth`, `firestore`, `functions`, `messaging`, `database` (읽음 위치), `storage` (프로필 사진만), `app-check`, `crashlytics` |
-| 공용 화면 | `feature:app-update` (`splash-base` 포함), `settings-ui`, `image-picker`, `legal`, `webview`, `oss-licenses`, `share`, `notice`, `permission-notice` |
-| 공개 SDK | 소셜 로그인 [sdk-kotlin-social-login](https://github.com/plumt/sdk-kotlin-social-login) (`net.plumt.sociallogin`), 알림 권한 요청 `net.plumt.permission`, 프로필 사진 압축 `net.plumt.image` |
+| 공용 화면 | `feature:app-update` (`splash-base` 포함), `legal`, `webview`, `oss-licenses`, `notice`, `permission-notice`, `common:settings-ui`, `image-picker`, `share` |
+| 공개 SDK | 소셜 로그인 [sdk-kotlin-social-login](https://github.com/plumt/sdk-kotlin-social-login) (`net.plumt.sociallogin`), 딥링크 [sdk-kotlin-deeplink](https://github.com/plumt/sdk-kotlin-deeplink) (`net.plumt.deeplink`, 허용 목록 검증·발신자 신뢰·링크 큐), 알림 권한 요청 `net.plumt.permission`, 프로필 사진 압축 `net.plumt.image` |
 
 </details>
 

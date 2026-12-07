@@ -56,7 +56,8 @@ host 에서 route 로 가는 맵 하나가 기준이다. 화이트리스트와 �
 
 - 경로 없는 host 형태만 받고 쿼리는 버린다. 서브 목적지로 가는 링크는 없다
 - 콜드 스타트 링크는 내비게이션보다 먼저 도착하므로 큐에 넣어 두고, 배선 이펙트가 라우터를 붙인 뒤 소비한다
-- 홈 위젯도 이 맵에 있는 host 만 쓴다
+- 파싱·화이트리스트·발신자 신뢰 판정은 공개 딥링크 SDK [sdk-kotlin-deeplink](https://github.com/plumt/sdk-kotlin-deeplink) 가 한다
+- 홈 위젯도 이 맵에 있는 host 만 쓴다. 위젯 모듈은 딥링크 SDK 에 의존하지 않고, 앱이 바인딩한 스킴 값만 받는다
 
 ## 서울 버스 데이터 레이어 (core:seoul-bus)
 
@@ -156,11 +157,11 @@ SQLCipher 로 암호화한 Room DB 다. 버스 캐시, 즐겨찾기, 막차 알�
 
 | 분류 | 모듈·서비스 |
 |---|---|
-| 앱 셸·화면 | `app-shell`, `designsystem`, `widget-base`, `deeplink`(위젯이 여는 링크) |
+| 앱 셸·화면 | `app-shell` (딥링크 검증은 공개 SDK `net.plumt.deeplink`), `designsystem`, `widget-base` |
 | 데이터·기반 | `network`, `database`(SQLCipher 팩토리), `favorites`, `location-provider`, `air-quality`, `fundamental:{common,alarm,local-notification}` |
 | 공용 순수 로직 | `service-day`(자정이 아닌 시각에 바뀌는 운행일), `recurrence`(요일 반복 규칙) |
 | 권한 | 공개 SDK `net.plumt.permission` + 연결 모듈 `shared:core:common:permission` |
-| 수익·운영 | `admob`, `billing`, `remove-ads`, `notice`, `legal`, `webview`, `permission-notice`, `app-update`, `settings-ui`, `oss-licenses` |
+| 수익·운영 | `admob`, `billing`, `remove-ads`, `notice`, `legal`, `webview`, `permission-notice`, `app-update` (`splash-base` 포함), `common:settings-ui`, `oss-licenses` |
 | Firebase | `crashlytics`, `app-check` |
 | 외부 서비스 | Kakao Map SDK, 서울 열린데이터광장 버스·지하철 API, 에어코리아 대기질 API, Firebase(Crashlytics, App Check), AdMob, Google Play 결제(광고 제거) |
 

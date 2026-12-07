@@ -75,7 +75,7 @@ flowchart LR
 ### 앱 조립
 
 - 시작 목적지는 스플래시이고, 홈 이동이 알려지면 환율 탭으로 가면서 스플래시를 백스택에서 지운다. 탭은 환율 → 알림 → 설정
-- 딥링크는 host → route 맵 하나에서 화이트리스트와 라우터를 파생한다. 검증은 공용 디스패처가 하고 라우터는 매핑만 한다
+- 딥링크는 host → route 맵 하나에서 화이트리스트와 라우터를 파생한다. 검증은 공개 딥링크 SDK [sdk-kotlin-deeplink](https://github.com/plumt/sdk-kotlin-deeplink) 가 하고 라우터는 매핑만 한다
 - 위젯은 `MainActivity` 를 직접 참조하지 않고 앱 실행 정보 포트를 EntryPoint 로 받는다. 직접 참조하면 core 가 앱을 거꾸로 의존한다
 - 개발용 시드 바인딩은 소스셋으로 갈려 목 데이터 코드가 release 에 아예 없다. 촬영용 데이터(`core:demo-seed`)도 debug 의존이라 스토어 빌드에 섞일 수 없다
 - 테마는 공용 Paper 디자인 시스템에 강조색만 얹고, 시스템 다크 설정을 따르지 않는다
@@ -144,8 +144,8 @@ flowchart LR
 
 | 분류 | 모듈 |
 |---|---|
-| 앱 셸·화면 | `app-shell` (앱 셸·딥링크), `designsystem` (Paper), `fundamental:common` |
-| 공용 화면 | `app-update` (업데이트 게이트), `settings-ui`, `oss-licenses`, `notice`, `legal`, `webview`, `remove-ads` |
+| 앱 셸·화면 | `app-shell` (앱 셸·딥링크 배선, 검증은 공개 SDK `net.plumt.deeplink`), `designsystem` (Paper), `ui`, `fundamental:common` |
+| 공용 화면 | `app-update` (업데이트 게이트, `splash-base` 포함), `oss-licenses`, `notice`, `legal`, `webview`, `remove-ads`, `common:settings-ui` |
 | 데이터·위젯 | `favorites`, `widget-base`, `backoff` (구독 재시도 간격), `demo-seed` |
 | 광고·결제 | `admob`, `billing` |
 | Firebase | `firebase:firestore`, `crashlytics`, `remote-config`, `app-check` |

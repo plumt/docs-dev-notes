@@ -90,7 +90,7 @@ flowchart TD
     data["core:data<br/>저장소 구현 · 동기화 · 발신 큐"]
     infra["core:database · crypto · remote<br/>Room · 암호화 설정 · Firebase"]
     shared["shared 모듈<br/>E2EE · 동기화 부품 · Firebase · 앱 셸"]
-    sdk["공개 SDK<br/>소셜 로그인 · 권한 · 이미지 압축"]
+    sdk["공개 SDK<br/>소셜 로그인 · 딥링크 · 권한 · 이미지 압축"]
 
     app --> features
     app --> data
@@ -112,7 +112,7 @@ flowchart TD
 | 영역 | 사용 기술 |
 |---|---|
 | UI | Jetpack Compose, Material 3, 공용 Paper 디자인 시스템(소셜 로그인 버튼 포함) |
-| 구조 | 멀티모듈(domain · data 계층 분리), Hilt, Navigation Compose, Kotlin Coroutines / Flow, WorkManager |
+| 구조 | 멀티모듈(domain · data 계층 분리), Hilt, Navigation Compose, Kotlin Coroutines / Flow, WorkManager, 공개 SDK [sdk-kotlin-deeplink](https://github.com/plumt/sdk-kotlin-deeplink) (딥링크 검증) |
 | 로컬 데이터 | Room + SQLCipher, Paging 3 |
 | 암호화 | Tink 기반 공용 E2EE 모듈, Android Keystore |
 | Firebase | Auth, Firestore, Realtime Database(읽음 위치), Functions, Cloud Messaging, Storage(프로필 사진), App Check, Crashlytics |

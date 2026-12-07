@@ -41,14 +41,15 @@
 
 ## 공유 모듈 사용 지점
 
-- `shared:core:common:app-shell`: 셸 호스트 액티비티, 딥링크 배선, 바텀바 상태
+- `shared:core:common:app-shell`: 셸 호스트 액티비티, 딥링크 배선, 바텀바 상태(딥링크 검증은 `navigation-base` 가 노출하는 공개 SDK [sdk-kotlin-deeplink](https://github.com/plumt/sdk-kotlin-deeplink))
 - `shared:core:common:designsystem`: Paper 디자인 시스템(토큰·컴포넌트)
 - `shared:core:common:permission`: 공개 권한 SDK 를 앱 시작에 연결
 - `shared:core:common:{recurrence,ttl-cache,transaction,period-stats}`: 공용 순수 로직
 - `shared:feature:notice`, `permission-notice`, `remove-ads`: 공지사항, 접근권한 사전 고지, 광고 제거 행
-- `shared:feature:chart`: Vico 기반 차트
+- `shared:core:common:chart`: Vico 기반 차트
 - `shared:feature:notification-inbox` / `notification-settings`: 알림함, 알림 구독 토글
-- `shared:feature:app-update`, `image-picker`, `oss-licenses`, `webview`, `settings-ui`
+- `shared:feature:app-update`, `oss-licenses`, `webview`
+- `shared:core:common:image-picker`, `settings-ui`: 구매내역 스크린샷 선택, 설정 화면 골격
 - `shared:core:firebase:*`, `shared:core:common:admob`(공개 광고 SDK 어댑터), `shared:core:common:billing`
 - `shared:core:common:ui-base`, `shared:feature:app-update:splash-base`: 스플래시 → 홈 전환 창구와 전환 층
 

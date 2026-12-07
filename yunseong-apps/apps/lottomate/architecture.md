@@ -89,9 +89,9 @@ sequenceDiagram
 
 ## 딥링크
 
-host 와 route 를 잇는 맵 하나에서 허용 목록과 라우터 매핑이 함께 파생된다. 두 곳에 따로 적으면 한쪽만 고쳤을 때 링크가 조용히 거부되거나 이동하지 않기 때문이다.
+host 와 route 를 잇는 맵 하나에서 허용 목록과 라우터 매핑이 함께 파생된다. 두 곳에 따로 적으면 한쪽만 고쳤을 때 링크가 조용히 거부되거나 이동하지 않기 때문이다. 파싱·허용 목록·발신자 신뢰 판정은 공개 딥링크 SDK [sdk-kotlin-deeplink](https://github.com/plumt/sdk-kotlin-deeplink) 가 하고, 라우터는 매핑만 한다.
 
-외부 앱이 열면 안 되는 목적지(알림함)는 자기 발신만 허용한다. 알림함 항목을 누르면 앱이 자기 패키지를 발신자로 디스패치해 그 경로를 통과한다. 이전에는 모든 항목이 공개 등급으로 만들어져 외부 앱이 알림함을 열 수 있었고 이를 고쳤다. 스플래시 관문을 지나기 전에 들어온 링크는 보류했다가 관문 통과 뒤 전달한다.
+외부 앱이 열면 안 되는 목적지(알림함)는 자기 발신만 허용한다. 알림함 항목을 누르면 앱이 SDK 의 자기 발신 경로로 디스패치해 그 경로를 통과한다. 이전에는 모든 항목이 공개 등급으로 만들어져 외부 앱이 알림함을 열 수 있었고 이를 고쳤다. 스플래시 관문을 지나기 전에 들어온 링크는 보류했다가 관문 통과 뒤 전달한다.
 
 ## 데이터 흐름
 
@@ -175,12 +175,12 @@ flowchart LR
 
 | 분류 | 모듈 |
 |---|---|
-| 공용 화면 | `feature:chart`, `notification-inbox`(impl/ui), `notification-settings`, `app-update`, `notice`, `permission-notice`, `remove-ads`, `oss-licenses`, `settings-ui`, `webview`, `image-picker` |
+| 공용 화면 | `feature:notification-inbox`(api/impl/ui), `notification-settings`, `app-update`, `notice`, `permission-notice`, `remove-ads`, `oss-licenses`, `webview`, `common:chart`, `settings-ui`, `image-picker` |
 | 앱 셸·기반 | `common:app-shell`, `common:ui-base`, `common:designsystem`, `common:database`, `common:permission`, `fundamental:common` |
 | 광고·결제 | `common:admob`, `common:billing` |
 | Firebase | `firebase:firestore`, `crashlytics`, `remote-config`, `messaging`, `app-check` |
 | 공용 순수 로직 | `recurrence`(카운트다운), `ttl-cache`(최신 회차 캐시), `transaction`(여러 건 저장), `period-stats`(구매 연속·월별 집계) |
-| 공개 SDK | `net.plumt.qr`(카메라·사진 QR 인식), `net.plumt.permission`(카메라·알림 권한 요청), `net.plumt.ads`(공용 `admob` 모듈이 감싸는 광고 SDK), `net.plumt.time`(서버 시각 보정, 앱 어댑터가 `TimeProvider` 보정 계약으로 감쌈. 2026-12 공용 `time-sync` 모듈 대체) |
+| 공개 SDK | `net.plumt.qr`(카메라·사진 QR 인식), `net.plumt.permission`(카메라·알림 권한 요청), `net.plumt.ads`(공용 `admob` 모듈이 감싸는 광고 SDK), `net.plumt.time`(서버 시각 보정, 앱 어댑터가 `TimeProvider` 보정 계약으로 감쌈. 2026-12 공용 `time-sync` 모듈 대체), `net.plumt.deeplink`(딥링크 검증, `navigation-base` 가 노출) |
 | 외부 서비스 | Firebase(Crashlytics, Cloud Messaging, Remote Config, Firestore, App Check), AdMob(배너·네이티브 광고), ML Kit(구매내역 한국어 글자 인식). 당첨번호 수집과 푸시 발송은 별도 저장소의 서버가 맡는다 |
 
 </details>
