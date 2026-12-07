@@ -20,17 +20,17 @@ Clean Architecture와 Modular Architecture를 기반으로, 새 앱을 만들 �
 └────────────────────────┬─────────────────────────────┘
                          │
 ┌────────────────────────▼─────────────────────────────┐
-│         Shared Feature (shared/feature/*)            │  여러 앱이 공유하는 기능 (24개)
+│         Shared Feature (shared/feature/*)            │  앱에 붙이면 동작하는 기능 완성품 (19개)
 └────────────────────────┬─────────────────────────────┘
                          │
 ┌────────────────────────▼─────────────────────────────┐
-│         Shared Core (shared/core/*)                  │  공통 인프라 (69개)
+│         Shared Core (shared/core/*)                  │  토대: 인프라·UI 부품·도메인 계산 (73개)
 │  fundamental / common / firebase                     │
 └──────────────────────────────────────────────────────┘
 ```
 
-총 202개 모듈입니다. Shared Core는 fundamental 4, common 52, firebase 13이고,
-Shared Feature는 24개, 앱 전용 모듈은 109개(앱마다 4~21개)입니다. 달 천문 계산, 권한, QR, 이미지 압축, 소셜 로그인, 시각 보정 모듈은 공개 SDK 로 옮겨 더 이상 이 저장소의 모듈이 아닙니다.
+총 201개 모듈입니다. Shared Core는 fundamental 4, common 56, firebase 13이고,
+Shared Feature는 19개, 앱 전용 모듈은 109개(앱마다 4~21개)입니다. 달 천문 계산, 권한, QR, 이미지 압축, 소셜 로그인, 시각 보정, 앱 잠금, 딥링크, 리뷰 요청 모듈은 공개 SDK 로 옮겨 더 이상 이 저장소의 모듈이 아닙니다.
 
 shared 모듈 문서는 [shared/core](shared/core.md), [shared/feature](shared/feature.md)에 있습니다.
 
@@ -63,8 +63,8 @@ Lottomate의 화면 부품 재사용 3쌍(홈이 번호 입력 시트·통계 �
 방향 규칙만으로는 "공용 모듈이 앱 전용 구현을 필요로 할 때" 답이 없어 역참조로 메워지기 쉽습니다.
 이럴 때는 공용 모듈이 계약(인터페이스)만 소유하고 각 앱이 구현·바인딩합니다.
 
-딥링크가 대표 사례입니다. `DeepLinkRouter` 계약은 deeplink 모듈이 갖고, `navigation-base`는 host-to-route 매핑 표만 받는
-표준 구현체(`MapRouteDeepLinkRouter`)를 제공합니다. 앱은 매핑 표만 주입하므로 앱마다 라우터 클래스를 새로 만들지 않습니다.
+딥링크가 대표 사례입니다. `DeepLinkRouter` 계약은 공개 딥링크 SDK(`net.plumt.deeplink`, Compose 의존 없음)가 갖고, `navigation-base`는 NavController 를 붙이는 Compose 쪽 구현을 격리해
+host-to-route 매핑 표만 받는 표준 구현체(`MapRouteDeepLinkRouter`)를 제공합니다. 앱은 매핑 표만 주입하므로 앱마다 라우터 클래스를 새로 만들지 않고, 같은 표에서 SDK 화이트리스트도 파생합니다.
 `AttachableDeepLinkRouter`를 `DeepLinkRouter`로 노출하는 별칭 바인딩은 `app-shell`이 한 번만 제공하므로 앱이 다시 선언하면 중복 바인딩으로 컴파일이 멈춥니다.
 `AppLaunchInfo`처럼 하위 모듈이 `MainActivity`를 알아야 할 때도 직접 참조하지 않고 포트로 받습니다.
 
@@ -99,8 +99,10 @@ Guard는 규약 플러그인이 적용될 때 함께 걸려 configure 단계에�
 ## 새 기능을 어디에 만드는가
 
 1. 만들기 전에 모듈 인덱스에서 같은 일을 하는 모듈이 있는지 확인합니다. 있는데 모양이 안 맞으면 새로 만들기보다 그 모듈을 고칩니다.
-2. 배치 판정: 앱 고유 도메인이면 `apps/<앱>`, 화면이 있으면 `shared/feature`, 없으면 `shared/core`
-   (홀로 서면 `fundamental`, 아니면 `common`).
+2. 배치 판정: 앱 고유 도메인이면 `apps/<앱>`, 다른 모듈이 가져다 쓰는 토대(부품·골격·도구·도메인 계산)면 `shared/core`
+   (홀로 서면 `fundamental`, 아니면 `common`), 앱에 붙이면 그 기능이 동작하는 완성품이면 `shared/feature`.
+   화면 유무는 기준이 아닙니다. 여러 모듈이 재사용하는 Compose 부품·골격(`designsystem`·`ui`·`app-shell`)도 core 입니다.
+   2026-12 에 이 기준으로 바꾸면서 차트·코치마크·이미지 선택·이미지 저장·공유·설정 UI 6개를 `shared/feature` 에서 `shared/core/common` 으로 옮겼습니다(경로·참조를 함께 바꾸는 이동 스크립트 사용).
 3. 승격은 두 번째 앱이 필요로 할 때 합니다. 미리 shared로 올리면 쓰이지 않는 재고만 늘어납니다.
 4. `shared/`에 두는 기준은 "여러 앱이 쓴다"가 아니라 "어떤 앱에 넣어도 동작한다"입니다.
    권한은 쓰는 모듈의 매니페스트가 선언하고, DB 이름이나 채널 id는 모듈에 하드코딩하지 않습니다.
@@ -183,7 +185,7 @@ NavHost는 앱이 소유하고 명세에 넣지 않습니다. 견본 Inventory�
 
 | 조각 | 위치 | 하는 일 |
 |---|---|---|
-| `DeepLinkHostActivity` | app-shell | 딥링크 주입 필드, `onNewIntent` 큐잉, 앱이 서명한 자기 링크 디스패치, 실패 보고 |
+| `DeepLinkHostActivity` | app-shell | 딥링크 주입 필드, `onNewIntent` 큐잉, 앱 안 `SELF` 링크 디스패치(`dispatchSelfIssuedLink`), 실패 보고 |
 | `ShellHostActivity` | app-shell | 위를 상속해 명세에서 테마·관문 복원·딥링크 배선·공용 오버레이·셸을 파생 |
 | `AppShellSpec` | app-shell | 탭 목록, 관문(스플래시) 라우트, 테마, 바텀바 슬롯, 앱 전용 오버레이, 딥링크 배선 방식 |
 | `AppShell` · `AppBottomNavigationBar` | app-shell | Scaffold 셸과 바텀 탭 바. 탭 전환 백스택 옵션은 고정이라 파라미터로 열지 않음 |
@@ -201,7 +203,7 @@ NavHost는 앱이 소유하고 명세에 넣지 않습니다. 견본 Inventory�
 
 ### api/impl 컨테이너 모듈 패턴
 
-무거운 의존성(Room+KSP, 생체인증, ML Kit, Compose)을 소비자 컴파일 경로에서 빼기 위해 계약과 구현을 분리합니다.
+무거운 의존성(Room+KSP, Compose)을 소비자 컴파일 경로에서 빼기 위해 계약과 구현을 분리합니다.
 상위 디렉터리는 `build.gradle.kts`가 없는 컨테이너입니다.
 
 ```
@@ -211,10 +213,10 @@ shared/feature/notification-inbox/
 └── notification-inbox-ui/     Compose 화면 + ViewModel (api만 의존)
 ```
 
-적용 대상은 `notification-inbox`, `lock`입니다. 핵심 규칙은 다음과 같습니다.
+적용 대상은 `notification-inbox`입니다(같은 구조였던 잠금 `lock`은 2026-12 공개 SDK 로 옮겨 모듈이 없습니다). 핵심 규칙은 다음과 같습니다.
 - impl의 Room은 `implementation`으로 선언합니다. `api`로 노출하면 소비자 classpath로 다시 전파돼 분리 효과가 사라집니다.
 - api 모듈에는 `convention.android.hilt`를 적용하지 않습니다 (KSP 태스크가 생기기 때문).
-- Room `@Entity`는 api에 두지 않고, 공개 API가 ML Kit, Biometric, Compose 타입을 노출하지 않게 합니다.
+- Room `@Entity`는 api에 두지 않고, api의 공개 타입이 Room·Compose 타입을 노출하지 않게 합니다.
 - 앱은 보통 `-impl`과 `-ui`를 의존합니다.
 
 ### 소셜 로그인 (공개 SDK 조립)
@@ -228,12 +230,15 @@ SDK도 계약(core)과 제공자별 아티팩트(Google, Kakao, Naver)로 나뉘
 
 ### 범용 기능의 공개 SDK 분리
 
-앱과 무관하게 쓸 수 있는 기능은 공개 SDK(`sdk-kotlin-*`, Maven Central `net.plumt.*`)로 옮기고, 저장소에는 Hilt 연결 코드만 남깁니다.
-2026-12 기준 달 계산, 권한, QR 스캔·생성, 광고, 이미지 압축, 소셜 로그인, 시각 보정이 옮겨졌습니다.
+앱과 무관하게 쓸 수 있는 기능은 공개 SDK(`sdk-kotlin-*`, Maven Central `net.plumt.*`)로 옮기고, 저장소에는 Hilt 연결 코드와 얇은 어댑터만 남깁니다.
+2026-12 기준 달 계산, 권한, QR 스캔·생성, 광고, 이미지 압축, 소셜 로그인, 시각 보정, 앱 잠금, 딥링크, 리뷰 요청·업데이트 판정이 옮겨졌습니다.
 
 - 옮길 때는 앱이 쓰던 공개 API 를 어댑터 모듈이 그대로 유지해, SDK 전환 커밋에서 앱 코드가 바뀌지 않게 합니다(광고).
 - 권한은 원래 권한 하나당 모듈 하나(11개)에 빌드 Guard 까지 두는 구조였는데, SDK 하나와 연결 모듈 하나로 줄이면서 모듈 12개와 Guard 1종을 지웠습니다.
-- SDK 로 옮긴 뒤 쓰는 곳이 없어진 저장소 모듈(이미지 압축, 소셜 로그인 사본)은 남기지 않고 삭제합니다.
+- SDK 로 옮긴 뒤 쓰는 곳이 없어진 저장소 모듈(이미지 압축, 소셜 로그인 사본, 잠금 api/impl/ui 3개, 딥링크, 리뷰 요청)은 남기지 않고 삭제합니다.
+- 앱 잠금은 SDK 가 상태 기계·시도 제한·생체 인증(`lock`)과 잠금 관문·해제 화면(`lock-compose`)을 함께 제공하고, 채택 앱은 Sogon 입니다.
+- 딥링크는 파싱·화이트리스트·발신자 신뢰 판정을 SDK 가 마치고, 저장소의 `navigation-base` 는 NavController 를 다루는 Compose 쪽 구현만 맡습니다.
+- 업데이트 판정은 기존 `app-update` 모듈이 SDK 판정기에 위임하고, 앱들이 쓰던 판정 결과 계약은 그대로 둡니다. 리뷰 요청 모듈은 지우고 SDK 를 씁니다.
 
 ### 시간 보정 패턴 (`TimeProvider` + `TimeCorrection`)
 
@@ -249,12 +254,14 @@ Hilt는 다른 모듈의 바인딩을 대체할 수 없어 교체가 아니라 �
 
 | 겹 | 수단 | 막는 것 |
 |----|------|--------|
-| 1 | host/path 화이트리스트 (`DeepLinkRoute` `@IntoSet`) | 등록하지 않은 경로 진입 |
+| 1 | host/path 화이트리스트 (SDK `DeepLinkRoute`, 앱의 host-to-route 표에서 파생) | 등록하지 않은 경로 진입 |
 | 2 | 발신자 신뢰 수준 (`PUBLIC` < `FIRST_PARTY` < `SELF`) | 외부 앱이 민감 화면을 여는 것 |
-| 3 | 쿼리 파라미터 화이트리스트 | 임의 파라미터 주입 |
-| 4 | `DeepLinkTarget` 생성자·`copy()`를 `internal`로 | 검증을 우회한 인스턴스 생성 |
+| 3 | 쿼리 파라미터 선언 (선언 밖 파라미터는 버리고 깨진 쿼리는 거부) | 임의 파라미터 주입 |
+| 4 | 검증을 통과한 링크(`ResolvedDeepLink`)의 생성자를 SDK 안 `internal`로 | 검증을 우회한 인스턴스 생성 |
 
-referrer 판정은 위조 가능하므로 심층 방어의 한 겹으로만 쓰고, 결제나 계정 변경 같은 동작은 앱 내 인증을 다시 요구합니다.
+검증은 SDK(`net.plumt.deeplink`)가 하고, 저장소는 SDK 설정과 라우터 연결만 둡니다.
+`SELF` 요청은 `DeepLinkHostActivity.dispatchSelfIssuedLink` 한 곳에서만 만듭니다. SDK 의 발신자 생성자는 공개라 다른 곳에서 만들면 외부 문자열이 `SELF` 로 올라갈 수 있어, 앱 함정 검사가 그 밖의 생성을 막습니다.
+referrer 판정은 위조 가능하므로 신뢰 근거로 쓰지 않고, 결제나 계정 변경 같은 동작은 앱 내 인증을 다시 요구합니다.
 
 ## 빌드 시점 검증
 
@@ -328,7 +335,7 @@ SDK 버전과 flavor, 서명 이름 같은 전역 상수는 convention 모듈의
 
 | 영역 | 기술 |
 |------|------|
-| Android | Kotlin 2.2.10, AGP 9.0.1, Jetpack Compose(BOM 2025.02.00, Material 3), Hilt 2.56.2, Room 2.7.0-alpha12, Firebase BoM |
+| Android | Kotlin 2.2.10, AGP 9.0.1, Jetpack Compose(BOM 2025.08.00, Material 3), Hilt 2.56.2, Room 2.7.0-alpha12, Firebase BoM |
 
 ## 더 알아보기
 
