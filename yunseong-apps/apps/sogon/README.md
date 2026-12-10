@@ -114,7 +114,7 @@ flowchart TD
 
 | 영역 | 사용 기술 |
 |---|---|
-| UI | Jetpack Compose, Material 3, 공용 Paper 디자인 시스템(크림 바탕, 그림자 없음) + 세이지 강조색, 시스템·밝게·어둡게 테마 |
+| UI | Jetpack Compose, Material 3, 공용 Paper 디자인 시스템(크림 바탕, 그림자 없음) 위에 공용 Stem 테마(브랜드 색은 선·작은 글자로만, 주 동작은 먹색), 시스템·밝게·어둡게 테마 |
 | 구조 | 멀티모듈, Hilt, Navigation Compose, Kotlin Coroutines / Flow, WorkManager(Hilt Worker) |
 | 데이터 | 암호화 Room(Keystore 로 관리하는 키), 공개 SDK `net.plumt.image` (사진 썸네일 압축) |
 | 앱 잠금·딥링크 | 공개 SDK [sdk-kotlin-lock](https://github.com/plumt/sdk-kotlin-lock) (PIN·패턴·생체, 해제 화면·복귀 잠금), [sdk-kotlin-deeplink](https://github.com/plumt/sdk-kotlin-deeplink) (딥링크 검증) |

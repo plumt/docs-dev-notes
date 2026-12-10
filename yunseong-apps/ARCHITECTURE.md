@@ -20,17 +20,17 @@ Clean Architecture와 Modular Architecture를 기반으로, 새 앱을 만들 �
 └────────────────────────┬─────────────────────────────┘
                          │
 ┌────────────────────────▼─────────────────────────────┐
-│         Shared Feature (shared/feature/*)            │  앱에 붙이면 동작하는 기능 완성품 (19개)
+│         Shared Feature (shared/feature/*)            │  앱에 붙이면 동작하는 기능 완성품 (30개)
 └────────────────────────┬─────────────────────────────┘
                          │
 ┌────────────────────────▼─────────────────────────────┐
-│         Shared Core (shared/core/*)                  │  토대: 인프라·UI 부품·도메인 계산 (73개)
+│         Shared Core (shared/core/*)                  │  토대: 인프라·UI 부품·도메인 계산 (75개)
 │  fundamental / common / firebase                     │
 └──────────────────────────────────────────────────────┘
 ```
 
-총 201개 모듈입니다. Shared Core는 fundamental 4, common 56, firebase 13이고,
-Shared Feature는 19개, 앱 전용 모듈은 109개(앱마다 4~21개)입니다. 달 천문 계산, 권한, QR, 이미지 압축, 소셜 로그인, 시각 보정, 앱 잠금, 딥링크, 리뷰 요청 모듈은 공개 SDK 로 옮겨 더 이상 이 저장소의 모듈이 아닙니다.
+총 214개 모듈입니다. Shared Core는 fundamental 4, common 58, firebase 13이고,
+Shared Feature는 30개, 앱 전용 모듈은 109개(앱마다 4~21개)입니다. 달 천문 계산, 권한, QR, 이미지 압축, 소셜 로그인, 시각 보정, 앱 잠금, 딥링크, 리뷰 요청 모듈은 공개 SDK 로 옮겨 더 이상 이 저장소의 모듈이 아닙니다.
 
 shared 모듈 문서는 [shared/core](shared/core.md), [shared/feature](shared/feature.md)에 있습니다.
 

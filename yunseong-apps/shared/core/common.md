@@ -1,6 +1,6 @@
 # shared/core/common
 
-56개 모듈. Gradle 경로는 `:shared:core:common:<이름>` 입니다. 공통 규약은 [../core.md](../core.md) 를 봅니다.
+58개 모듈. Gradle 경로는 `:shared:core:common:<이름>` 입니다. 공통 규약은 [../core.md](../core.md) 를 봅니다.
 
 ## 요약 표
 
@@ -53,6 +53,8 @@
 | text-proofread | 온디바이스 한국어 문장 다듬기 | ML Kit GenAI Proofreading | 없음 |
 | theme-mode | 라이트, 다크, 시스템 모드 계약 | 열거형, 포트 | 없음 |
 | threshold-alert | 히스테리시스 임계값 알림 판정 | 순수 Kotlin | 없음 |
+| theme-meadow | 가족 앱이 고르는 공용 테마 Meadow(물 주는 아침). 히어로 언덕·날짜 원·기분 칩 | Compose | designsystem |
+| theme-stem | 가족 앱이 고르는 공용 테마 Stem(한 줄기 일기). 줄기 타임라인·단계 행·달력 날짜·막대·줄 노트 | Compose | designsystem |
 | time-capsule | 타임캡슐 엔진(여는 날·열림 규칙과 열림 알림) | AlarmManager, lifecycle | fundamental/common, fundamental/alarm |
 | transaction | 여러 쓰기를 한 DB 트랜잭션으로 묶는 포트와 Room 구현 | Room | 없음 |
 | ttl-cache | 수명이 있는 메모리 캐시와 부재 캐시 | 코루틴 | fundamental/common |
@@ -152,6 +154,7 @@ Sogon(2026-11-28 추가)을 만들며 앱에 묶이지 않는 규칙을 공용�
 ## UI
 
 - **designsystem**: 앱별 강조색만 주입하면 색, 타이포, 간격, 형태, 컴포넌트가 따라오는 디자인 시스템입니다. 앱 루트는 `AppThemeHost(appTheme)` 하나로 세우고, `AppTheme` 추상 함수에는 기본값 인자를 두지 않습니다(`AppThemeDefaults.kt` 확장으로 제공). 소셜 로그인 버튼의 색·치수·로고는 각 사 가이드 그대로 두고 팔레트로 대체하지 않습니다(심사 규정). 공개 컴포저블은 기본값을 붙인 인자 추가만 허용합니다.
+- **theme-stem, theme-meadow**: 2026-12 에 designsystem 의 `AppTheme` 계약 위에 올린 가족 앱 공용 테마 모듈 둘입니다. 각각 `StemAppTheme`·`MeadowAppTheme` 이 `AppTheme by base` 위임 구조라 계약 인터페이스에 멤버를 더하지 않고, 계약 밖 부품(타임라인, 히어로 언덕 등)은 모듈 패키지의 함수로 둡니다. 브랜드 색은 앱이 넘기고 모듈에 박지 않으며, 식물·마스코트 그림은 앱 몫입니다. 모든 컴포저블에 `@Preview` 를 두고 문구·접근성 설명은 인자로 받습니다. 현재 Stem 을 Sogon 이 쓰고, Meadow 는 의존하는 앱이 없는 재고입니다.
 - **ui**: 다이얼로그, 바텀시트, 버튼, 하단탭 상태, debug 전용 E2E 확인 표식 등 공통 Compose 컴포넌트. 소비처 없는 컴포넌트는 추가하지 않고 빈 상태와 로딩은 designsystem 을 씁니다.
 - **ui-base**: `presentation-base` 계약(UiState, Effect, LoadState)을 Compose 에서 구독해 렌더링하는 골격입니다. 효과 수집은 라이프사이클 게이트 안에서만 합니다. 스플래시 → 홈 전환 창구(`SplashHomeBridge`)도 두며, 앱이 하나만 만들어 셸과 화면에 같은 인스턴스를 건넵니다.
 - **paging**: Paging3 기본 설정과 Compose 목록 상태 분기(로딩, 빈 상태, 에러)를 표준화하며 페이지 소스는 두지 않습니다.

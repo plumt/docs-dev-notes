@@ -1,6 +1,6 @@
 # shared/core 개요
 
-`shared/core` 는 모든 앱과 shared feature 가 공통으로 기대는 인프라 계층입니다. 총 73개 Gradle 모듈이 3개 그룹으로 나뉩니다. 달 천문 계산, 권한, 광고, 소셜 로그인, 서버 시각, 이미지 압축, 딥링크, 리뷰 요청 같은 범용 기능은 공개 SDK(`net.plumt.*`)로 옮겼고, 이 계층에는 필요한 곳에만 얇은 연결 모듈이 남았습니다. 이 계층은 다른 모듈이 가져다 쓰는 토대(계약, 순수 규칙, 얇은 SDK 래퍼, 공통 UI 부품·골격)를 두고, 앱이 꽂으면 그 기능이 동작하는 완성품은 `shared/feature` 가, 앱 전용 코드는 `apps/*` 가 맡습니다.
+`shared/core` 는 모든 앱과 shared feature 가 공통으로 기대는 인프라 계층입니다. 총 75개 Gradle 모듈이 3개 그룹으로 나뉩니다. 달 천문 계산, 권한, 광고, 소셜 로그인, 서버 시각, 이미지 압축, 딥링크, 리뷰 요청 같은 범용 기능은 공개 SDK(`net.plumt.*`)로 옮겼고, 이 계층에는 필요한 곳에만 얇은 연결 모듈이 남았습니다. 이 계층은 다른 모듈이 가져다 쓰는 토대(계약, 순수 규칙, 얇은 SDK 래퍼, 공통 UI 부품·골격, 가족 앱이 고르는 공용 테마)를 두고, 앱이 꽂으면 그 기능이 동작하는 완성품은 `shared/feature` 가, 앱 전용 코드는 `apps/*` 가 맡습니다.
 
 배치 기준은 화면 유무가 아니라 토대 성격입니다. 그래서 Compose 화면 부품도 여러 모듈이 재사용하는 부품이면 이 계층에 둡니다. 2026-12 에 이 기준으로 `chart`, `coachmark`, `image-picker`, `image-saver`, `settings-ui`, `share` 6개를 `shared/feature` 에서 `common` 으로 옮겼습니다.
 
@@ -8,14 +8,14 @@
 
 | 그룹 | 모듈 수 | 역할 | 상세 |
 |---|---|---|---|
-| common | 56 | 네트워크, DB, 디자인 시스템과 화면 부품, 광고, 공공 API 클라이언트, 동기화·탈퇴 엔진, 기능별 계약과 순수 규칙 | [core/common.md](core/common.md) |
+| common | 58 | 네트워크, DB, 디자인 시스템과 화면 부품, 광고, 공공 API 클라이언트, 동기화·탈퇴 엔진, 기능별 계약과 순수 규칙 | [core/common.md](core/common.md) |
 | firebase | 13 | Firebase SDK 를 Hilt 와 코루틴에 맞게 감싼 래퍼와, common 포트의 Firebase 구현 | [core/firebase.md](core/firebase.md) |
 | fundamental | 4 | 최하위 기반(시각, 로깅, 설정), 상태홀더 계약, 알람, 로컬 알림 | [core/fundamental.md](core/fundamental.md) |
 
 예전에 있던 `lunar` 그룹(달 계산)과 `common/time-sync`, `common/deeplink`, `common/review-prompt` 는 공개 SDK 로 옮기면서 모듈이 없어졌습니다. 아래 "공개 SDK 로 옮긴 기능"을 봅니다.
 
-### common (56)
-account-deletion-core, admob, admob-testing, air-quality, analytics, app-shell, astro-event, backoff, backup, billing, calendar, chart, clipboard, cloud-sync, coachmark, connectivity, crypto-e2ee, daily-reminder, database, delta-sync, demo-seed, designsystem, device-session, favorites, growth, growth-splash, image-picker, image-saver, image-thumbnail, location-provider, mood-stats, moon-viewing, navigation-base, network, outbox, paging, period-stats, permission, recurrence, search, service-day, settings-ui, share, social-account, text-proofread, theme-mode, threshold-alert, time-capsule, transaction, ttl-cache, ui, ui-base, weather-kma, widget-base, wikipedia, write-coalescer
+### common (58)
+account-deletion-core, admob, admob-testing, air-quality, analytics, app-shell, astro-event, backoff, backup, billing, calendar, chart, clipboard, cloud-sync, coachmark, connectivity, crypto-e2ee, daily-reminder, database, delta-sync, demo-seed, designsystem, device-session, favorites, growth, growth-splash, image-picker, image-saver, image-thumbnail, location-provider, mood-stats, moon-viewing, navigation-base, network, outbox, paging, period-stats, permission, recurrence, search, service-day, settings-ui, share, social-account, text-proofread, theme-meadow, theme-mode, theme-stem, threshold-alert, time-capsule, transaction, ttl-cache, ui, ui-base, weather-kma, widget-base, wikipedia, write-coalescer
 
 ### firebase (13)
 core, auth, app-check, crashlytics, database, firestore, functions, messaging, remote-config, storage, cloud-sync-firebase, device-session-firebase, sync-heads-firebase

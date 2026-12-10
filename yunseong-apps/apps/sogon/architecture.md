@@ -71,7 +71,7 @@ flowchart LR
 
 `MainActivity` 는 공용 `ShellHostActivity` 를 상속하고, 셸은 앱 명세 하나(`sogonShellSpec`)로 선언한다.
 
-- **테마**: 설정의 보기 값(시스템·밝게·어둡게, 글씨 단계, 내용 가리기)을 셸 테마 래퍼가 받아 적용한다. 밝은·어두운 팔레트는 `BrandTheme.kt` 한 곳에 있고 화면 코드에 색 리터럴을 두지 않는다. 글씨 배율은 대화상자·시트 창에도 내려 준다.
+- **테마**: 설정의 보기 값(시스템·밝게·어둡게, 글씨 단계, 내용 가리기)을 셸 테마 래퍼가 받아 적용한다. 앱 테마는 공용 모듈 `theme-stem`(Stem, 한 줄기 일기)을 쓰고 브랜드 팔레트는 `BrandTheme.kt` 한 곳에 있고 화면 코드에 색 리터럴을 두지 않는다. 글씨 배율은 대화상자·시트 창에도 내려 준다.
 - **광고**: 하단 배너는 오늘 화면에만 있다(오늘이 바텀바를 열고 하위 화면이 닫는다). 종료 팝업은 공용 `HomeExitGuard` 가 오늘에서 앱을 떠날 때만 띄운다. 쓰기·잠금·스플래시·시작에는 광고가 없다.
 - **복귀 잠금**: 백그라운드에 30초 이상 있다 돌아오면 지금 화면 위에 해제 화면(잠금 SDK 의 `LockGate`)을 덮는다. 풀면 떠나기 전 화면이 그대로고, 덮인 동안 배너는 갱신만 멈춘다.
 - **오버레이**: 성장 연출·시작 흐름 중에는 공지 팝업을 막고, 첫 실행 권한 안내(알림·위치)는 시작 화면에도 띄운다.
@@ -170,7 +170,7 @@ sequenceDiagram
 
 - 앱 이름은 `src/dev`·`src/prod` 의 문자열 리소스로 갈린다(dev 는 "소곤 DEV"). 기획상 Play 제목은 "소곤 - 틈틈이 쓰는 감정일기"다
 - 런처 아이콘은 세이지 바탕에 영문 워드마크 SOGON 과 잎 한 장이다
-- 테마는 시스템·밝게·어둡게 중 고른다. Paper 디자인 시스템(크림 바탕, 그림자 없음)에 강조색 세이지를 얹는다
+- 테마는 시스템·밝게·어둡게 중 고른다. Paper 디자인 시스템 위에 공용 Stem 테마(브랜드 색은 선·작은 글자로만, 주 동작은 먹색)를 얹는다
 - 위치는 대략적 위치만 쓴다
 
 ## 의존 모듈
@@ -201,7 +201,7 @@ sequenceDiagram
 | 분류 | 모듈 |
 |---|---|
 | 공개 SDK | 소셜 로그인 [sdk-kotlin-social-login](https://github.com/plumt/sdk-kotlin-social-login) (`net.plumt.sociallogin`), 앱 잠금 `net.plumt.lock` (`lock` 상태·시도 제한·생체, `lock-compose` 해제 화면·PIN 패드·패턴), 딥링크 `net.plumt.deeplink`, 사진 썸네일 압축 `net.plumt.image`, 광고 `net.plumt.ads` (공용 admob 어댑터 경유), 권한 `net.plumt.permission` |
-| 셸·화면 기반 | `common:app-shell`, `navigation-base`, `designsystem`, `ui`, `theme-mode`, `fundamental:common` |
+| 셸·화면 기반 | `common:app-shell`, `navigation-base`, `designsystem`, `theme-stem`, `ui`, `theme-mode`, `fundamental:common` |
 | 저장소 | `common:database` (Keystore 키로 여는 암호화 Room 팩토리) |
 | 계정·동기화 | `common:cloud-sync`, `device-session`, `account-deletion-core`, `social-account` |
 | 계정·동기화 Firebase 구현 | `firebase:auth`, `functions`, `firestore`, `database`, `cloud-sync-firebase`, `device-session-firebase`, `sync-heads-firebase` (사진 썸네일용 `storage` 는 `cloud-sync-firebase` 가 끌어온다) |

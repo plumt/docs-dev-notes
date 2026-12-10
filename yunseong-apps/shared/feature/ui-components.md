@@ -38,6 +38,17 @@
 - **표시**: 도는 동안만 짧은 주기로 다시 센다. 남은 시간은 올림, 지난 시간은 내림으로 초를 보여 00:00 이 끝나는 순간과 맞는다. 인터벌의 마지막 회차는 휴식 없이 끝난다.
 - **권한**: 모듈은 정확 알람 권한만 선언하고, 알림 권한 런타임 요청은 앱이 한다.
 
+## 일상 도구 (재고 11개)
+
+`collection`, `finance-calc`, `flashcard`, `life-calc`, `pdf`, `quiz`, `random-draw`, `settlement`, `stamp-board`, `unit-convert`, `vcard` 는 2026-12 에 만든 재고 모듈이다. 앞으로 만들 가벼운 도구형 앱이 의존만 더하면 화면이 나오도록 흐름을 고정해 두었고, 아직 의존하는 앱은 없다. 모두 `convention.feature` 를 쓴다.
+
+- **규칙은 한 곳**: 계산·검증·정렬은 `*Rules` 순수 객체에만 두고 화면·뷰모델은 결과를 그리기만 한다. 규칙은 시계와 난수를 읽지 않고 오늘·시드를 인자로 받는다(시각은 뷰모델이 주입한 `TimeProvider`).
+- **돈·단위는 정수 또는 BigDecimal**: 금액은 원 단위 `Long`, 이율·변환은 `BigDecimal`(단위 정의는 분수)로 셈하고 `Double` 을 쓰지 않는다. 입력 오류는 예외가 아니라 `Invalid` 같은 값으로 낸다.
+- **저장은 포트 또는 없음**: 남겨야 하는 모듈(collection, flashcard, settlement, stamp-board)은 `*Store` 포트만 두고 구현·테이블은 앱이 정한다. 나머지(finance-calc, life-calc, quiz, random-draw)는 저장하지 않고 화면 상태나 `SavedStateHandle` 로 프로세스 재시작만 복원한다. vcard 는 내 명함 한 장을 `SharedPreferences` 로 직접 저장한다.
+- **내용은 앱이 주입**: 칸·질문·쓸 계산기·쓸 단위는 `CollectionSpec`·`QuizSpec`·`LifeCalcSpec`·`UnitConvertSpec` 같은 값으로 받고, 모듈에는 특정 도메인의 문구를 넣지 않는다.
+- **고지와 한계**: 금융·건강 계산은 참고용 고지를, BMI 는 의료 판단이 아니라는 고지를 화면에서 빼지 않는다. vcard 는 QR 그리기·공유를 하지 않고 글만 앱에 넘기며, 연락처는 권한 없는 삽입 인텐트로만 넣는다. pdf 는 외부 라이브러리 없이 플랫폼 `PdfDocument`·`PdfRenderer` 만 쓴다.
+- **상태 표시줄 여백**: 화면 루트에서 한 번만 주고 하위 단계·대화상자에 다시 더하지 않는다(2026-12 에 겹침을 해소한 규칙).
+
 ## 공통 설계 결정
 
 - 문구·이미지·약관·페이지 같은 내용은 모듈에 두지 않고 호출부가 주입한다.
